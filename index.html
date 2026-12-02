@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quórum · Real Forte</title>
+<meta name="theme-color" content="#0F2342">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Quórum">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>
+/* VOICE: ferramenta de consultoria, calma e precisa. Nada de enfeite: o conteúdo da reunião é a estrela.
+   IDEA: o "vidro" da Apple (Liquid Glass) sobre um fundo de luz suave, e uma Dynamic Island no topo que mostra
+         o que está vivo agora: gravando, analistas lendo, análise pronta.
+   PICTURE: o gravador (círculo vermelho + onda + texto entrando) e o painel dos analistas trabalhando.
+   COLOUR and TYPE: azul-marinho Real Forte (#0F2342) e branco de vidro; o laranja da marca (#D9681A) só num fio da capa do relatório; fonte do sistema (SF Pro).
+   LAYOUT: barra lateral de vidro flutuando à esquerda; no celular vira barra de abas embaixo. Conteúdo em cartões de vidro. */
+:root{
+  color-scheme:light dark;
+  --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
+  --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
+  --fm:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bg:light-dark(#EDF0F6,#0A0E17);
+  --ink:light-dark(#0E1726,#F2F4F8);
+  --mut:light-dark(#5E6675,#A0A8B8);
+  --faint:light-dark(#98A0AE,#6B7385);
+  --line:light-dark(rgba(15,35,66,.10),rgba(255,255,255,.10));
+  --glass:light-dark(rgba(255,255,255,.58),rgba(28,33,46,.55));
+  --glass-2:light-dark(rgba(255,255,255,.78),rgba(36,42,58,.72));
+  --glass-b:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.12));
+  --shadow:0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06)) inset,0 18px 50px -20px rgba(10,22,45,.30);
+  --navy:light-dark(#0F2342,#DCE5F5);
+  --navy-s:light-dark(#2F4A75,#9FB3D6);
+  --acc:light-dark(#24467E,#8FB0E6); --acc-soft:light-dark(rgba(36,70,126,.10),rgba(143,176,230,.16)); --laranja:#D9681A;
+  --rec:#FF3B30; --ok:#1F8A4C; --ok-soft:light-dark(rgba(31,138,76,.12),rgba(52,199,89,.16));
+  --warn:#B7791F; --warn-soft:light-dark(rgba(183,121,31,.13),rgba(255,159,10,.16));
+  --bad:#C53030; --bad-soft:light-dark(rgba(197,48,48,.11),rgba(255,69,58,.16));
+  --r:24px;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh}
+/* luz de fundo: é ela que o vidro desfoca */
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(38% 42% at 12% 8%,light-dark(rgba(47,94,168,.30),rgba(47,94,168,.35)),transparent 70%),
+    radial-gradient(34% 40% at 92% 14%,light-dark(rgba(143,176,230,.40),rgba(36,70,126,.45)),transparent 70%),
+    radial-gradient(42% 46% at 70% 96%,light-dark(rgba(15,35,66,.14),rgba(15,35,66,.5)),transparent 70%),
+    radial-gradient(30% 34% at 8% 88%,light-dark(rgba(255,255,255,.9),rgba(47,94,168,.18)),transparent 70%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.vidro{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--glass-b);box-shadow:var(--shadow);border-radius:var(--r)}
+.oculto{display:none!important}
+
+/* ---------- estrutura ---------- */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);gap:20px;padding:20px;max-width:1440px;margin:0 auto}
+.lado{position:sticky;top:20px;height:calc(100vh - 40px);display:flex;flex-direction:column;padding:22px 14px;gap:6px}
+.marca-rf{background:linear-gradient(150deg,#1C3A69,#0F2342);border-radius:18px;padding:12px 14px;margin:0 2px 14px;display:flex;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -14px rgba(15,35,66,.8)}
+.marca-rf img{width:100%;max-width:186px;height:auto;display:block}
+.marca{display:flex;align-items:center;gap:11px;padding:2px 10px 18px}
+.marca-ico{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#1B3A6B,#0F2342);display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(15,35,66,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.marca b{display:block;font:700 21px/1.05 var(--fd);letter-spacing:-.025em}
+.marca small{display:block;font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--ink);font-weight:500;transition:background .2s}
+.nav svg{width:19px;height:19px;flex:none;opacity:.75}
+.nav:hover{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06))}
+.nav.ativo{background:var(--glass-2);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 6px 18px -10px rgba(15,35,66,.35)}
+.nav.ativo svg{opacity:1;color:var(--navy)}
+.nav .n{margin-left:auto;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.lado .sep{height:1px;background:var(--line);margin:10px 8px}
+.lado .pe{margin-top:auto;font-size:12px;color:var(--mut);padding:10px 12px;line-height:1.45}
+.lado .pe b{color:var(--ink);font-weight:600}
+.btn-nova{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 2px 8px;height:44px;border-radius:14px;border:0;background:linear-gradient(180deg,#24467E,#0F2342);color:#fff;font-weight:600;text-decoration:none;box-shadow:0 10px 24px -10px rgba(15,35,66,.7),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn-nova .ponto{width:9px;height:9px;border-radius:50%;background:var(--rec);box-shadow:0 0 0 3px rgba(255,59,48,.25)}
+main{padding-top:56px;min-height:calc(100vh - 40px)}
+
+/* ---------- Dynamic Island ---------- */
+.ilha{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;background:#000;color:#fff;border-radius:999px;
+  height:38px;min-width:132px;padding:0 16px;display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;
+  box-shadow:0 10px 30px -8px rgba(0,0,0,.45);transition:all .5s cubic-bezier(.2,.9,.25,1.15);cursor:default;max-width:calc(100vw - 24px);overflow:hidden;white-space:nowrap}
+.ilha.larga{height:54px;padding:0 10px 0 18px;border-radius:28px}
+.ilha.aberta{height:auto;padding:14px 16px 14px 20px;border-radius:30px;white-space:normal;flex-wrap:wrap;width:min(560px,calc(100vw - 24px))}
+.ilha .pt{width:9px;height:9px;border-radius:50%;background:var(--rec);flex:none;animation:piscar 1.2s ease-in-out infinite}
+.ilha .pt.calmo{animation:none;background:#8E8E93}
+.ilha .tx{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.ilha .tx small{font-weight:500;color:#A1A1A6;font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
+.ilha .tempo{font:600 15px/1 var(--fm);font-variant-numeric:tabular-nums;color:#fff;margin-left:auto}
+.ilha .onda{display:flex;gap:2.5px;align-items:center;height:20px}
+.ilha .onda i{width:3px;border-radius:2px;background:var(--rec);height:30%;animation:onda .9s ease-in-out infinite}
+.ilha .onda i:nth-child(2){animation-delay:.15s}.ilha .onda i:nth-child(3){animation-delay:.3s}.ilha .onda i:nth-child(4){animation-delay:.45s}.ilha .onda i:nth-child(5){animation-delay:.6s}
+.ilha .ib{border:0;border-radius:999px;height:32px;padding:0 14px;font-weight:600;font-size:13px;background:#2C2C2E;color:#fff}
+.ilha .ib.parar{width:32px;padding:0;display:grid;place-items:center;background:#3A0D0B}
+.ilha .ib.parar i{width:11px;height:11px;border-radius:3px;background:var(--rec)}
+.ilha .ib.lar{background:#fff;color:#000}
+.ilha .ult{flex-basis:100%;font-weight:500;color:#D1D1D6;font-size:13.5px;line-height:1.45;margin-top:4px}
+.ilha .anel{width:22px;height:22px;flex:none}
+.ilha .ok{width:20px;height:20px;border-radius:50%;background:#34C759;display:grid;place-items:center;flex:none}
+@keyframes piscar{50%{opacity:.35}}
+@keyframes onda{50%{height:100%}}
+
+/* ---------- cabeçalhos e cartões ---------- */
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 4px 20px}
+.olho{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-s);font-weight:700;margin:0 0 6px}
+h1{font:700 clamp(28px,3.2vw,38px)/1.06 var(--fd);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.sub{color:var(--mut);margin:8px 0 0;max-width:68ch}
+h2{font:650 19px/1.2 var(--fd);letter-spacing:-.01em;margin:0}
+h3{font:650 15.5px/1.3 var(--fd);margin:0}
+.cartao{padding:22px;margin-bottom:18px}
+.cartao-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.cartao-cab p{margin:3px 0 0;color:var(--mut);font-size:13.5px}
+.grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.vazio{text-align:center;padding:56px 20px;color:var(--mut)}
+.vazio h2{color:var(--ink);margin-bottom:6px}
+.meta{color:var(--mut);font-size:13px}
+
+/* ---------- botões e campos ---------- */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass-2);font-weight:600;font-size:14px;text-decoration:none;transition:transform .15s,background .2s}
+.bt:hover{background:light-dark(#fff,rgba(255,255,255,.12))}
+.bt:active{transform:scale(.97)}
+.bt svg{width:16px;height:16px}
+.bt.prim{background:linear-gradient(180deg,#24467E,#0F2342);color:#fff;border-color:transparent;box-shadow:0 8px 20px -10px rgba(15,35,66,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+.bt.acc{background:linear-gradient(180deg,#2D5596,#132B52);color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px rgba(19,43,82,.85),inset 0 1px 0 rgba(255,255,255,.25)}
+.bt.fant{background:transparent;border-color:transparent}
+.bt.perigo{color:var(--bad)}
+.bt.peq{min-height:32px;padding:0 12px;font-size:13px;border-radius:10px}
+.bt:disabled{opacity:.45;cursor:default;transform:none}
+.bt:focus-visible,.nav:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,.rec:focus-visible{outline:3px solid rgba(47,94,168,.55);outline-offset:2px}
+label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}
+label.campo small{font-weight:500;color:var(--faint)}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.05));padding:10px 13px;font-size:16px;color:var(--ink);font-weight:500;outline:0;transition:border .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:rgba(47,94,168,.7);box-shadow:0 0 0 4px var(--acc-soft)}
+textarea{resize:vertical;line-height:1.6}
+.campos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.campos .largo{grid-column:1/-1}
+.seg{display:inline-flex;padding:4px;border-radius:13px;background:light-dark(rgba(15,35,66,.06),rgba(255,255,255,.07));gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:10px;min-height:36px;padding:0 14px;font-weight:600;font-size:13.5px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--glass-2);color:var(--ink);box-shadow:0 2px 8px -2px rgba(15,35,66,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px 4px 5px;border-radius:999px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05));font-size:13.5px;font-weight:500;text-align:left}
+.chip[aria-pressed=true]{background:var(--acc-soft);border-color:rgba(47,94,168,.5)}
+.chip .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--fd);color:#fff;background:linear-gradient(145deg,#3A5A8C,#0F2342);flex:none}
+.chip.rf .av{background:linear-gradient(145deg,#8FA3C0,#5E7397)}
+.chip small{color:var(--mut);font-weight:500}
+.chip.so{padding-left:12px}
+.chip .x{border:0;background:none;color:var(--faint);font-size:16px;padding:0 0 0 2px;line-height:1}
+.linha-add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
+
+/* ---------- gravador ---------- */
+.grav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;padding:24px}
+.rec{width:104px;height:104px;border-radius:50%;border:0;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 50% 35%,light-dark(#fff,#2A3142),light-dark(#E8EBF1,#171C27));box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 14px 30px -12px rgba(15,35,66,.45)}
+.rec span{width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FF6A61,#E0241A);box-shadow:0 8px 20px -6px rgba(255,59,48,.7),inset 0 2px 0 rgba(255,255,255,.35);transition:all .3s cubic-bezier(.2,.9,.25,1.2)}
+.rec.on span{width:36px;height:36px;border-radius:10px}
+.rec.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--rec);opacity:.55;animation:pulso 1.5s ease-out infinite}
+.rec:disabled{cursor:default}.rec:disabled span{filter:grayscale(1);opacity:.35;box-shadow:none}
+@keyframes pulso{to{inset:-18px;opacity:0}}
+.grav-info b{display:block;font:650 20px/1.2 var(--fd);letter-spacing:-.01em}
+.grav-info small{display:block;color:var(--mut);margin-top:4px;font-size:14px}
+.relogio{font:600 40px/1 var(--fm);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--navy)}
+.ondas{display:flex;align-items:center;gap:3px;height:38px;margin:0 24px 4px}
+.ondas i{flex:1;border-radius:3px;background:var(--line);height:18%;transition:height .25s}
+.gravando .ondas i{background:linear-gradient(180deg,#FF6A61,#E0241A);animation:onda 1.1s ease-in-out infinite}
+.parcial{color:var(--mut);font-style:italic;min-height:1.5em;margin:8px 2px 0}
+.aviso{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--warn-soft);font-size:13.5px;margin-top:12px}
+.aviso.info{background:light-dark(rgba(47,94,168,.10),rgba(91,141,239,.14))}
+.aviso svg{width:18px;height:18px;flex:none;margin-top:1px}
+
+/* ---------- lista de reuniões ---------- */
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filtros input{max-width:320px}
+.filtros select{max-width:240px}
+.lista{display:grid;gap:12px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;text-decoration:none;transition:transform .2s}
+.item:hover{transform:translateY(-2px)}
+.data-box{width:54px;height:58px;border-radius:14px;background:var(--glass-2);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line)}
+.data-box b{font:700 21px/1 var(--fd)}
+.data-box small{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--navy-s);font-weight:700;margin-top:3px}
+.item h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item p{margin:3px 0 0;color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}
+.tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.rasc{background:light-dark(rgba(15,35,66,.07),rgba(255,255,255,.08));color:var(--mut)}
+.tag.trans{background:var(--acc-soft);color:var(--acc)}
+
+/* ---------- detalhe ---------- */
+.abas{display:inline-flex;padding:4px;border-radius:14px;gap:4px;margin-bottom:18px}
+.abas a{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:11px;text-decoration:none;font-weight:600;font-size:14px;color:var(--mut)}
+.abas a[aria-current=page]{background:var(--glass-2);color:var(--ink);box-shadow:0 2px 10px -3px rgba(15,35,66,.3)}
+.participantes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* analistas trabalhando */
+.equipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ag{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.04));border:1px solid var(--line)}
+.ag-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.ag-ico svg{width:19px;height:19px}
+.ag b{display:block;font-size:14px}
+.ag small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.ag .est{margin-left:auto;flex:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--navy);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.ck{width:20px;height:20px;border-radius:50%;background:#34C759;display:grid;place-items:center}
+.ck svg{width:12px;height:12px}
+.ag.fila{opacity:.55}
+
+/* resultados */
+.manchete{font:650 clamp(20px,2.2vw,26px)/1.25 var(--fd);letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+.resumo{font-size:16px;line-height:1.65;margin:0;max-width:78ch}
+.chaves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.chave{padding:14px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05));border:1px solid var(--line);font-size:14.5px;line-height:1.5}
+.chave b{display:block;font:700 12px/1 var(--fd);color:var(--navy-s);letter-spacing:.06em;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.kpi{padding:14px 16px}
+.kpi span{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.kpi b{display:block;font:700 26px/1.1 var(--fd);letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+.tempo-linha{display:flex;height:16px;border-radius:999px;overflow:hidden;gap:2px;margin:6px 0 14px}
+.tempo-linha i{display:block;height:100%}
+.momentos{display:grid;gap:10px;counter-reset:m}
+.momento{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.momento .num{width:28px;height:28px;border-radius:9px;color:#fff;display:grid;place-items:center;font:700 13px/1 var(--fd)}
+.momento p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.itens{display:grid;gap:10px}
+.it{padding:14px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.045));border:1px solid var(--line)}
+.it-cab{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.it h3{font-size:15px}
+.it p{margin:6px 0 0;font-size:14px;line-height:1.55}
+.it .rot{color:var(--mut);font-weight:600}
+.trecho{display:block;width:100%;text-align:left;margin-top:10px;padding:8px 12px;border-radius:10px;border:0;border-left:3px solid var(--navy-s);background:var(--acc-soft);font-size:13.5px;font-style:italic;color:var(--ink);line-height:1.5}
+.trecho:hover{filter:brightness(.98)}
+.prio{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.prio.alta{background:var(--bad-soft);color:var(--bad)}
+.prio.media{background:var(--warn-soft);color:var(--warn)}
+.prio.baixa{background:var(--ok-soft);color:var(--ok)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;color:var(--mut);font-weight:650;padding:0 10px 8px;border-bottom:1px solid var(--line)}
+table.t td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adefinir{color:var(--faint);font-style:italic}
+.barras{display:grid;gap:8px}
+.barra{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13.5px}
+.barra .tr{height:10px;border-radius:999px;background:light-dark(rgba(15,35,66,.07),rgba(255,255,255,.08));overflow:hidden}
+.barra .tr i{display:block;height:100%;border-radius:999px}
+.barra b{text-align:right;font-variant-numeric:tabular-nums}
+.medidor{display:grid;gap:6px}
+.medidor .tr{height:12px;border-radius:999px;background:light-dark(rgba(15,35,66,.07),rgba(255,255,255,.08));overflow:hidden}
+.medidor .tr i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2F5EA8,#0F2342)}
+.medidor div{display:flex;justify-content:space-between;font-size:13.5px}
+.transc{white-space:pre-wrap;line-height:1.75;font-size:15.5px;max-height:none}
+mark.ach{background:rgba(91,141,239,.32);color:inherit;border-radius:4px;padding:0 2px}
+.descart{font-size:12.5px;color:var(--faint);margin-top:12px}
+
+/* empresas */
+.emp-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.emp{padding:20px;text-decoration:none;display:block;transition:transform .2s}
+.emp:hover{transform:translateY(-2px)}
+.emp-ini{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:700 18px/1 var(--fd);color:#fff;background:linear-gradient(145deg,#3A5A8C,#0F2342);margin-bottom:14px}
+.emp p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
+.num-linha{display:flex;gap:18px;margin-top:14px;font-size:13px;color:var(--mut)}
+.num-linha b{color:var(--ink);font-size:15px}
+.setor-l{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.setor-l:last-child{border-bottom:0}
+
+/* diálogo */
+dialog{border:0;padding:0;background:transparent;max-width:min(520px,calc(100vw - 24px));width:100%}
+dialog::backdrop{background:rgba(8,14,26,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg{padding:24px;background:var(--glass-2)}
+.dlg h2{margin-bottom:4px}
+.dlg .acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.dlg .campos{grid-template-columns:1fr}
+
+/* entrar e ajustes */
+.entrar{max-width:460px;margin:min(8vh,60px) auto 0}
+.entrar h1{margin:18px 0 6px}
+.entrar-marca{display:inline-flex;padding:14px 18px;border-radius:16px;background:linear-gradient(145deg,#24467E,#0F2342);box-shadow:0 12px 28px -14px rgba(15,35,66,.8)}
+.entrar-marca img{height:38px;width:auto;display:block}
+.sobre p{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.sobre p b{color:var(--ink)}
+details summary{cursor:pointer}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:60;background:rgba(20,22,28,.88);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:11px 18px;border-radius:16px;font-size:14px;font-weight:500;transition:all .3s cubic-bezier(.2,.9,.25,1.15);max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- relatório (o mesmo CSS vai no arquivo baixado) ---------- */
+/*RELATORIO*/
+
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .lado{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto;height:auto;flex-direction:row;padding:8px;z-index:40;border-radius:22px;gap:4px}
+  .lado .marca,.lado .marca-rf,.lado .pe,.lado .sep,.btn-nova{display:none}
+  .nav{flex:1;flex-direction:column;gap:3px;font-size:11.5px;padding:8px 4px;text-align:center}
+  .nav .n{display:none}
+  main{padding-top:58px}
+  .campos{grid-template-columns:1fr}
+  .grade2,.chaves{grid-template-columns:1fr}
+  .grav{grid-template-columns:auto minmax(0,1fr);padding:18px}
+  .relogio{grid-column:1/-1;font-size:32px}
+  .ondas{margin:0 18px 4px}
+  .item{grid-template-columns:auto minmax(0,1fr)}
+  .item .tag{grid-column:2;justify-self:start}
+  .linha-add{grid-template-columns:1fr}
+  .barra{grid-template-columns:minmax(0,110px) minmax(0,1fr) 40px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  table.t.stack thead{display:none}
+  table.t.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}
+  table.t.stack td{border:0;padding:3px 0}
+  table.t.stack td.n{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ilha" id="ilha" role="status" aria-live="polite"></div>
+<div class="app">
+  <aside class="lado vidro" aria-label="Menu">
+    <div class="marca-rf"><img src="data:image/png;base64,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" alt="Real Forte Consultoria"></div>
+    <div class="marca"><span class="marca-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="none"/><path d="M8 8.5a5 5 0 000 7M16 8.5a5 5 0 010 7M5 5.5a9 9 0 000 13M19 5.5a9 9 0 010 13"/></svg></span>
+      <div><b>Quórum</b><small>Inteligência de reuniões</small></div></div>
+    <a class="btn-nova" href="#nova"><span class="ponto"></span>Nova reunião</a>
+    <a class="nav" href="#reunioes" data-nav="reunioes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2.5v3M16 2.5v3M4 9h16M8 13h5M8 17h8"/></svg>Reuniões<span class="n" id="nReun"></span></a>
+    <a class="nav" href="#nova" data-nav="nova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>Gravar</a>
+    <a class="nav" href="#empresas" data-nav="empresas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21V7l6-3v17M10 21h10V10l-6-2"/><path d="M7 9v.01M7 13v.01M7 17v.01M14 13h2M14 17h2"/></svg>Empresas<span class="n" id="nEmp"></span></a>
+    <a class="nav" href="#ajustes" data-nav="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Ajustes</a>
+    <div class="sep"></div>
+    <div class="pe" id="pe"></div>
+  </aside>
+  <main id="tela" tabindex="-1"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* =====================================================================================
+   QUÓRUM — inteligência de reuniões da Real Forte Consultoria
+   O QUE FAZ: grava a reunião (reconhecimento de voz do navegador), transcreve na hora e entrega a conversa a
+     6 analistas (Panorama, Situação atual, Números, Decisões, Riscos, Próximos passos) e a uma Síntese que junta
+     tudo sem repetir. Depois monta o relatório executivo com gráficos.
+   ONDE FICA GUARDADO: neste aparelho (IndexedDB do navegador) ou na nuvem da equipe (Firebase, com e-mail e
+     senha). Coleções: empresas, setores, reunioes, transcricoes e config/ia (chave da IA da equipe).
+   IA: API da Anthropic (o Claude), com a chave cadastrada em Ajustes.
+   REGRA DE OURO DOS ANALISTAS: tudo o que eles dizem precisa vir com um trecho da conversa. Se o trecho não
+     estiver na transcrição, o item é descartado (a tela conta quantos).
+   ARQUIVOS DO APP: index.html (este), manifest.webmanifest, sw.js (abre sem internet) e os ícones.
+   ===================================================================================== */
+
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MESES_LONGOS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const dataBR = (iso) => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
+const dataLonga = (iso) => iso ? +iso.slice(8, 10) + " de " + MESES_LONGOS[+iso.slice(5, 7) - 1] + " de " + iso.slice(0, 4) : "";
+const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
+const iniciais = (nome) => String(nome || "?").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?";
+const palavras = (t) => (String(t || "").match(/\S+/g) || []).length;
+const tempoTxt = (seg) => { seg = Math.max(0, Math.round(seg || 0)); const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), s = seg % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s).padStart(2, "0"); };
+const duracaoTxt = (seg) => { const m = Math.round((seg || 0) / 60); if (m < 1) return "menos de 1 min"; return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); };
+function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9%]+/g, " ").replace(/\s+/g, " ").trim(); }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 3200); }
+const ICO = {
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  subir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>',
+  baixar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>',
+  copiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg>',
+  ia: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.5c.6 4.3 2.2 6.5 6.8 7.3-4.6.8-6.2 3-6.8 7.3-.6-4.3-2.2-6.5-6.8-7.3 4.6-.8 6.2-3 6.8-7.3z"/><path d="M19 14c.3 2 1 3 3 3.3-2 .3-2.7 1.3-3 3.3-.3-2-1-3-3-3.3 2-.3 2.7-1.3 3-3.3z" opacity=".8"/></svg>',
+  certo: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  lixo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  editar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+
+/* ---------- os analistas (o que cada um procura) ---------- */
+const ANALISTAS = [
+  { id: "panorama", nome: "Panorama", funcao: "Da abertura ao encerramento", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>' },
+  { id: "situacao", nome: "Situação atual", funcao: "O que está acontecendo hoje", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' },
+  { id: "numeros", nome: "Números e dados", funcao: "Tudo o que foi medido ou citado", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V5"/></svg>' },
+  { id: "decisoes", nome: "Decisões", funcao: "O que ficou decidido e o que ficou pendente", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.5 4.5L19.5 6.5"/></svg>' },
+  { id: "riscos", nome: "Riscos e atenção", funcao: "Riscos, travas e divergências", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>' },
+  { id: "passos", nome: "Próximos passos", funcao: "Ações, responsáveis, prazos e perguntas", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>' },
+  { id: "sintese", nome: "Síntese", funcao: "Junta tudo, tira repetição, escreve o resumo", cor: "linear-gradient(145deg,#2D5596,#0F2342)",
+    ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.5c.6 4.3 2.2 6.5 6.8 7.3-4.6.8-6.2 3-6.8 7.3-.6-4.3-2.2-6.5-6.8-7.3 4.6-.8 6.2-3 6.8-7.3z"/></svg>' }
+];
+const LOGO_RF = $(".marca-rf img").src;
+const ESCOPOS = { setor: "Um setor", empresa: "Empresa toda", comite: "Comitê / várias áreas" };
+const CORES_MOMENTO = ["#0F2342", "#2F5EA8", "#7FA3E0", "#1C3A69", "#A9B9D3", "#3E6DB5", "#596B8A", "#C9D4E5"];
+
+/* ---------- estado ---------- */
+const COLECOES = ["empresas", "setores", "pessoas", "reunioes"];
+const S = { empresas: [], setores: [], pessoas: [], reunioes: [], recebidos: new Set(), carregado: false, modo: "carregando", erro: "", usuario: "" };
+const LOCAL_TRANSC = {};            // transcrições enquanto o banco não abriu
+const TRANSC_CACHE = {};            // transcrições já lidas nesta sessão
+let db = null, ia = null, baixador = null, quem = null;
+const DIT = { obj: undefined, estado: "idle", inicio: 0, acumulado: 0, parcial: "", motivo: "", relogio: null };
+let FORM = null;                     // a reunião sendo preparada/gravada
+const AN = {};                       // análises em andamento, por reunião
+let pronto = null;                   // { id, ate } para a ilha mostrar "Análise pronta"
+
+const empresa = (id) => S.empresas.find((e) => e.id === id);
+const setor = (id) => S.setores.find((s) => s.id === id);
+const reuniao = (id) => S.reunioes.find((r) => r.id === id);
+const setoresDa = (id) => S.setores.filter((s) => s.empresaId === id).sort((a, b) => a.nome.localeCompare(b.nome));
+const pessoasDa = (id) => S.pessoas.filter((p) => p.empresaId === id).sort((a, b) => a.nome.localeCompare(b.nome));
+const empresasOrd = () => S.empresas.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+const reunioesOrd = () => S.reunioes.slice().sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")) || String(b.criadoEm || "").localeCompare(String(a.criadoEm || "")));
+
+/* ---------- banco (neste aparelho ou na nuvem da equipe: o mesmo jeito de usar) ---------- */
+async function gravar(col, id, dados) {
+  const limpo = JSON.parse(JSON.stringify(dados)); delete limpo.id;
+  if (db) { await db.doc(col + "/" + id).set(limpo); return; }
+  const lista = S[col]; const i = lista.findIndex((x) => x.id === id); const novo = Object.assign({ id }, limpo);
+  if (i >= 0) lista[i] = novo; else lista.push(novo); render();
+}
+async function apagar(col, id) {
+  if (db) { await db.doc(col + "/" + id).delete(); return; }
+  S[col] = S[col].filter((x) => x.id !== id); render();
+}
+// Transcrição separada da reunião (pode ser grande): partes de até 150 mil caracteres
+const TAM_PARTE = 150000;
+async function salvarTranscricao(id, texto) {
+  TRANSC_CACHE[id] = texto;
+  if (!db) { LOCAL_TRANSC[id] = texto; return; }
+  const partes = []; for (let i = 0; i < Math.max(1, texto.length); i += TAM_PARTE) partes.push(texto.slice(i, i + TAM_PARTE));
+  for (let k = 0; k < partes.length; k++) await db.doc("transcricoes/" + (k ? id + "_" + (k + 1) : id)).set({ texto: partes[k], partes: partes.length, atualizadoEm: new Date().toISOString() });
+}
+async function lerTranscricao(id) {
+  if (TRANSC_CACHE[id] != null) return TRANSC_CACHE[id];
+  if (!db) return LOCAL_TRANSC[id] || "";
+  const prim = await db.doc("transcricoes/" + id).get();
+  if (!prim || !prim.exists) return "";
+  const d = prim.data(); let texto = d.texto || "";
+  for (let k = 2; k <= (d.partes || 1); k++) { const p = await db.doc("transcricoes/" + id + "_" + k).get(); if (p && p.exists) texto += p.data().texto || ""; }
+  TRANSC_CACHE[id] = texto; return texto;
+}
+
+/* ---------- ajustes deste aparelho ---------- */
+// NUVEM DA EQUIPE (Firebase): cole aqui o firebaseConfig do projeto para os sócios só precisarem entrar com
+// e-mail e senha. Pode ficar null: aí cada aparelho cola a configuração em Ajustes, ou usa só o aparelho.
+const NUVEM_DA_EQUIPE = null;
+const FIREBASE_VERSAO = "10.14.1";
+const MODELOS_PADRAO = { analistas: "claude-sonnet-5", sintese: "claude-opus-5" };
+const AJ = {   // o que fica guardado só neste aparelho (nome, chave, modelos, configuração da nuvem)
+  ler(k, padrao) { try { const v = localStorage.getItem("quorum." + k); return v == null ? padrao : JSON.parse(v); } catch (_) { return padrao; } },
+  gravar(k, v) { try { if (v == null || v === "") localStorage.removeItem("quorum." + k); else localStorage.setItem("quorum." + k, JSON.stringify(v)); } catch (_) {} }
+};
+let CHAVE_EQUIPE = "", NUVEM = null, PEDIDO_INSTALAR = null, desligarOuvintes = [];
+
+/* ---------- banco neste aparelho (IndexedDB do navegador) ---------- */
+// Mesmo jeito de usar do banco da nuvem: doc("colecao/id").set/get/delete e collection("colecao").onSnapshot
+function bancoLocal() {
+  const mem = new Map(), ouvintes = [];
+  let base = null;
+  const pronto = new Promise((ok) => {
+    let req; try { req = indexedDB.open("quorum", 1); } catch (_) { ok(); return; }
+    req.onupgradeneeded = () => req.result.createObjectStore("docs");
+    req.onerror = () => { S.erro = "este navegador não deixou guardar dados (aba anônima?)"; ok(); };
+    req.onsuccess = () => {
+      base = req.result;
+      const tx = base.transaction("docs"), cur = tx.objectStore("docs").openCursor();
+      cur.onsuccess = () => { const c = cur.result; if (c) { mem.set(c.key, c.value); c.continue(); } };
+      tx.oncomplete = () => ok(); tx.onerror = () => ok();
+    };
+  });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {}   // pede ao navegador para não apagar
+  const guardar = (k, v) => new Promise((ok, falha) => {
+    if (!base) return ok();
+    const tx = base.transaction("docs", "readwrite");
+    if (v === undefined) tx.objectStore("docs").delete(k); else tx.objectStore("docs").put(v, k);
+    tx.oncomplete = () => ok(); tx.onerror = () => falha(tx.error || new Error("Não deu para guardar neste aparelho."));
+  });
+  const docsDe = (col) => [...mem.entries()].filter(([k]) => k.split("/").length === 2 && k.split("/")[0] === col)
+    .map(([k, v]) => ({ id: k.split("/")[1], data: () => JSON.parse(JSON.stringify(v)) }));
+  const avisar = (col) => ouvintes.filter((o) => o.col === col).forEach((o) => o.cb({ docs: docsDe(col) }));
+  return {
+    collection: (col) => ({ onSnapshot(cb) { const o = { col, cb }; ouvintes.push(o); pronto.then(() => cb({ docs: docsDe(col) })); return () => { const i = ouvintes.indexOf(o); if (i >= 0) ouvintes.splice(i, 1); }; } }),
+    doc: (path) => ({
+      async set(v) { await pronto; const c = JSON.parse(JSON.stringify(v)); mem.set(path, c); await guardar(path, c); avisar(path.split("/")[0]); },
+      async delete() { await pronto; mem.delete(path); await guardar(path, undefined); avisar(path.split("/")[0]); },
+      async get() { await pronto; const v = mem.get(path); return { exists: v !== undefined, data: () => (v === undefined ? undefined : JSON.parse(JSON.stringify(v))) }; }
+    })
+  };
+}
+
+/* ---------- nuvem da equipe (Firebase: Firestore + login por e-mail e senha) ---------- */
+function carregarScript(src) {
+  return new Promise((ok, falha) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => falha(new Error("sem rede")); document.head.appendChild(s); });
+}
+// Aceita o trecho como o Firebase mostra (const firebaseConfig = { apiKey: "…", … }) ou em JSON
+function lerConfigFirebase(texto) {
+  const t = String(texto || ""), c = {};
+  try { const j = JSON.parse(t); if (j && typeof j === "object") Object.assign(c, j); } catch (_) {
+    for (const m of t.matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g)) c[m[1]] = m[2];
+  }
+  return c.apiKey && c.projectId ? { apiKey: c.apiKey, authDomain: c.authDomain || c.projectId + ".firebaseapp.com", projectId: c.projectId, storageBucket: c.storageBucket || "", messagingSenderId: c.messagingSenderId || "", appId: c.appId || "" } : null;
+}
+function configNuvem() { return AJ.ler("firebase", null) || NUVEM_DA_EQUIPE; }
+async function abrirNuvem(cfg) {
+  S.modo = "nuvem"; S.carregado = false; render();
+  try { for (const m of ["app", "auth", "firestore"]) await carregarScript(`https://www.gstatic.com/firebasejs/${FIREBASE_VERSAO}/firebase-${m}-compat.js`); }
+  catch (_) { S.modo = "semrede"; S.carregado = true; render(); return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    const fs = firebase.firestore();
+    try { await fs.enablePersistence({ synchronizeTabs: true }); } catch (_) {}   // guarda uma cópia para abrir sem internet
+    NUVEM = { auth: firebase.auth(), fs };
+  } catch (x) { S.modo = "semrede"; S.erro = "a configuração da nuvem não foi aceita (" + (x && x.message || "erro") + ")"; S.carregado = true; render(); return; }
+  NUVEM.auth.onAuthStateChanged((u) => {
+    S.usuario = u ? (u.email || "sem e-mail") : "";
+    if (u) { db = NUVEM.fs; ligarColecoes(); return; }
+    desligarOuvintes.forEach((f) => { try { f(); } catch (_) {} }); desligarOuvintes = [];
+    db = null; COLECOES.forEach((c) => { S[c] = []; }); CHAVE_EQUIPE = ""; montarIA(); S.carregado = true; render();
+  });
+}
+async function entrar() {
+  const email = $("#lEmail").value.trim(), senha = $("#lSenha").value, erro = $("#lErro");
+  if (!email || !senha) { erro.textContent = "Escreva o e-mail e a senha."; return; }
+  erro.textContent = "Entrando…"; AJ.gravar("ultimoEmail", email);
+  try { await NUVEM.auth.signInWithEmailAndPassword(email, senha); }
+  catch (x) {
+    const c = String(x && x.code || "");
+    erro.textContent = /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c) ? "E-mail ou senha não conferem."
+      : /too-many-requests/.test(c) ? "Muitas tentativas. Espere alguns minutos." : /network/.test(c) ? "Sem internet agora." : "Não deu para entrar (" + c + ").";
+  }
+}
+async function esqueci() {
+  const email = $("#lEmail").value.trim(), erro = $("#lErro");
+  if (!email) { erro.textContent = "Escreva o e-mail primeiro."; return; }
+  try { await NUVEM.auth.sendPasswordResetEmail(email); erro.textContent = ""; toast("Mandamos um e-mail para trocar a senha."); }
+  catch (_) { erro.textContent = "Não deu para mandar o e-mail agora."; }
+}
+
+/* ---------- IA dos analistas (API da Anthropic, o Claude) ---------- */
+function montarIA() { const chave = AJ.ler("chaveIA", "") || CHAVE_EQUIPE; ia = chave ? iaAnthropic(chave) : null; }
+function iaAnthropic(chave) {
+  return {
+    // Mesmo jeito de usar do Quórum no Claude: json(pedido, { signal, modelTier }) devolve o objeto pronto
+    async json(prompt, op = {}) {
+      const M = Object.assign({}, MODELOS_PADRAO, AJ.ler("modelos", {}));
+      let resp;
+      try {
+        resp = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST", signal: op.signal,
+          headers: { "content-type": "application/json", "x-api-key": chave, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({ model: op.modelTier === "complex" ? M.sintese : M.analistas, max_tokens: 8000,
+            system: "Você é analista da Real Forte Consultoria. Responda somente com um objeto JSON válido, sem texto antes ou depois e sem cercas de código.",
+            messages: [{ role: "user", content: prompt }] })
+        });
+      } catch (x) {
+        if (op.signal && op.signal.aborted) throw Object.assign(new Error("cancelado"), { code: "cancelled" });
+        throw Object.assign(new Error("sem internet"), { code: "rede" });
+      }
+      if (!resp.ok) {
+        let msg = ""; try { const j = await resp.json(); msg = (j.error && j.error.message) || ""; } catch (_) {}
+        const code = resp.status === 401 || resp.status === 403 ? "chave" : resp.status === 404 ? "modelo" : resp.status === 429 ? "rate_limited"
+          : /credit|balance/i.test(msg) ? "credito" : resp.status >= 500 ? "sobrecarga" : "falha";
+        throw Object.assign(new Error(msg || "erro " + resp.status), { code });
+      }
+      const j = await resp.json();
+      return extrairJSON((j.content || []).filter((c) => c.type === "text").map((c) => c.text).join(""));
+    }
+  };
+}
+function extrairJSON(t) {
+  const s = String(t || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim(), a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b < a) throw Object.assign(new Error("resposta sem JSON"), { code: "formato" });
+  return JSON.parse(s.slice(a, b + 1));
+}
+function msgErroIA(x) {
+  const c = x && x.code;
+  return c === "chave" ? "A chave da IA não foi aceita. Confira em Ajustes."
+    : c === "credito" ? "A conta da API está sem crédito. Coloque crédito em console.anthropic.com."
+    : c === "modelo" ? "O modelo escolhido não existe para essa chave. Confira em Ajustes › Modelos."
+    : c === "rate_limited" ? "Limite de uso da IA no momento. Espere um pouco e analise de novo."
+    : c === "rede" ? "Sem internet para falar com a IA."
+    : c === "sobrecarga" ? "A IA está sobrecarregada agora. Tente de novo em instantes."
+    : "A IA não respondeu direito. Tente de novo.";
+}
+
+/* ---------- microfone: reconhecimento de voz do próprio navegador ---------- */
+// Chrome (Android e computador) e Safari (iPhone). Grava sem limite: quando o navegador encerra o trecho,
+// religamos sozinhos. Mantém a tela ligada enquanto grava. Mesmo jeito de usar do ditado do Claude.
+function ditadoDoNavegador() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const cb = { parcial: () => {}, final: () => {}, estado: () => {} };
+  let rec = null, querendo = false, ouviu = false, erro = "", falhas = 0, trava = null, ultimoParcial = "";
+  const aoParar = [];
+  const avisar = (state, reason) => cb.estado({ state, reason });
+  async function travarTela() { try { if (navigator.wakeLock && !trava) { trava = await navigator.wakeLock.request("screen"); trava.addEventListener("release", () => { trava = null; }); } } catch (_) {} }
+  function soltarTela() { try { if (trava) trava.release(); } catch (_) {} trava = null; }
+  function terminar(motivo) { querendo = false; rec = null; soltarTela(); cb.parcial({ text: "" }); avisar("idle", motivo); aoParar.splice(0).forEach((f) => f()); }
+  function sessao() {
+    const r = new SR();
+    r.lang = "pt-BR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    let enviados = 0;   // quantas frases finais desta sessão já foram para o texto (evita repetir no iPhone)
+    r.onstart = () => { avisar("listening"); travarTela(); };
+    r.onresult = (ev) => {
+      ouviu = true; falhas = 0; let parcial = "";
+      for (let i = enviados; i < ev.results.length; i++) {
+        const res = ev.results[i], t = ((res[0] && res[0].transcript) || "").trim();
+        if (res.isFinal && i === enviados) { enviados = i + 1; if (t) cb.final({ text: " " + t }); }
+        else parcial += (parcial ? " " : "") + t;
+      }
+      ultimoParcial = parcial; cb.parcial({ text: parcial });
+    };
+    r.onerror = (ev) => { erro = ev.error || "erro"; };
+    r.onend = () => {
+      if (rec !== r) return;
+      if (ultimoParcial) { cb.final({ text: " " + ultimoParcial }); ultimoParcial = ""; }   // não perde a última frase
+      const fatal = erro === "not-allowed" || erro === "service-not-allowed" || erro === "audio-capture";
+      if (querendo && !fatal && !document.hidden && falhas < 6) {
+        if (erro && erro !== "no-speech" && erro !== "aborted") falhas++;
+        erro = "";
+        setTimeout(() => { if (!querendo) return terminar("stopped"); try { rec = sessao(); rec.start(); } catch (_) { terminar("interrompido"); } }, 250);
+        return;
+      }
+      terminar(!querendo ? "stopped" : document.hidden ? "hidden" : erro === "not-allowed" ? (ouviu ? "interrompido" : "not_granted")
+        : erro === "service-not-allowed" ? "servico" : erro === "audio-capture" ? "sem_microfone" : "upstream_error");
+    };
+    return r;
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && querendo) travarTela(); });
+  return {
+    onPartial(f) { cb.parcial = f; }, onFinal(f) { cb.final = f; }, onState(f) { cb.estado = f; },
+    // start precisa sair direto do toque no botão (o navegador só libera o microfone assim)
+    start() {
+      if (querendo) return Promise.resolve();
+      querendo = true; ouviu = false; erro = ""; falhas = 0; ultimoParcial = ""; avisar("starting");
+      try { rec = sessao(); rec.start(); } catch (x) { terminar("upstream_error"); return Promise.reject(x); }
+      return Promise.resolve();
+    },
+    stop() {
+      if (!rec) return Promise.resolve();
+      querendo = false; avisar("finishing");
+      const r = rec;
+      return new Promise((ok) => {
+        aoParar.push(ok);
+        try { r.stop(); } catch (_) { terminar("stopped"); }
+        setTimeout(() => { if (rec === r) { try { r.abort(); } catch (_) {} terminar("stopped"); } }, 4000);
+      });
+    }
+  };
+}
+
+/* ---------- baixar arquivos ---------- */
+const baixadorLocal = {
+  async save({ filename, data }) {
+    const url = URL.createObjectURL(data), a = document.createElement("a");
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return { status: "saved" };
+  }
+};
+
+/* ---------- abertura ---------- */
+function iniciar() {
+  window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+  window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); PEDIDO_INSTALAR = ev; if (rota().v === "ajustes") render(); });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  baixador = baixadorLocal;
+  quem = { id: async () => AJ.ler("nome", "") };
+  DIT.obj = ditadoDoNavegador(); if (DIT.obj) ligarDitado(DIT.obj);
+  montarIA();
+  const cfg = configNuvem();
+  if (cfg && AJ.ler("modo", "") !== "aparelho") abrirNuvem(cfg);
+  else { S.modo = "local"; db = bancoLocal(); ligarColecoes(); }
+}
+// Liga a leitura das coleções (neste aparelho ou na nuvem). Na nuvem, também a chave da IA da equipe.
+function ligarColecoes() {
+  desligarOuvintes.forEach((f) => { try { f(); } catch (_) {} }); desligarOuvintes = [];
+  S.recebidos = new Set(); S.carregado = false;
+  const limite = setTimeout(() => { if (!S.carregado) { S.carregado = true; render(); } }, 10000);
+  COLECOES.forEach((col) => desligarOuvintes.push(db.collection(col).onSnapshot((snap) => {
+    S[col] = snap.docs.map((x) => Object.assign({}, x.data(), { id: x.id }));
+    S.recebidos.add(col); if (S.recebidos.size >= COLECOES.length) { S.carregado = true; clearTimeout(limite); }
+    agendar();
+  }, (e) => { S.erro = (e && (e.code || e.message)) || "erro"; S.carregado = true; agendar(); })));
+  if (S.modo === "nuvem") desligarOuvintes.push(db.doc("config/ia").onSnapshot((d) => { CHAVE_EQUIPE = d && d.exists ? String((d.data() || {}).chave || "") : ""; montarIA(); agendar(); }, () => {}));
+  render();
+}
+let agendado = 0;
+function agendar() { if (agendado) return; agendado = requestAnimationFrame(() => { agendado = 0; render(); }); }
+
+/* ---------- gravação: liga o microfone à tela ---------- */
+function ligarDitado(d) {
+  d.onPartial(({ text }) => { DIT.parcial = text; const p = $("#parcial"); if (p) p.textContent = text; pintarIlha(); });
+  d.onFinal(({ text }) => {
+    if (!FORM) return;
+    FORM.transcricao = FORM.transcricao ? FORM.transcricao + text : String(text).replace(/^\s+/, "");
+    DIT.parcial = ""; const p = $("#parcial"); if (p) p.textContent = "";
+    const caixa = $("#fTransc"); if (caixa) { caixa.value = FORM.transcricao; caixa.scrollTop = caixa.scrollHeight; }
+    const c = $("#fConta"); if (c) c.textContent = contaTexto(FORM.transcricao);
+    autoSalvar();
+  });
+  d.onState(({ state, reason }) => {
+    const antes = DIT.estado; DIT.estado = state;
+    if (state === "listening" && antes !== "listening") { DIT.inicio = Date.now(); clearInterval(DIT.relogio); DIT.relogio = setInterval(tic, 500); }
+    if (state === "idle" && DIT.inicio) { DIT.acumulado += (Date.now() - DIT.inicio) / 1000; DIT.inicio = 0; clearInterval(DIT.relogio); if (FORM) FORM.duracaoSeg = Math.round(DIT.acumulado); autoSalvar(true); }
+    if (state === "idle") {
+      DIT.parcial = "";
+      const M = { hidden: "A gravação pausou porque a tela apagou ou o app saiu da frente. Toque em Continuar.",
+        not_granted: "O microfone não foi liberado. Libere o microfone para este site nos ajustes do navegador e toque em Gravar.",
+        servico: "O reconhecimento de voz está desligado. No iPhone: Ajustes › Geral › Teclado › Ativar Ditado.",
+        sem_microfone: "Não achei microfone neste aparelho.",
+        interrompido: "A gravação parou. O que já foi escrito ficou salvo. Toque em Continuar.",
+        upstream_error: "O reconhecimento de voz falhou (internet?). O que já foi escrito ficou salvo. Grave de novo." };
+      DIT.motivo = M[reason] ? reason : "";
+      if (M[reason]) toast(M[reason]);
+    }
+    pintarGravador(); pintarIlha();
+  });
+}
+function segundosGravados() { return DIT.acumulado + (DIT.inicio ? (Date.now() - DIT.inicio) / 1000 : 0); }
+function tic() { const r = $("#fRelogio"); if (r) r.textContent = tempoTxt(segundosGravados()); const t = $("#ilhaTempo"); if (t) t.textContent = tempoTxt(segundosGravados()); }
+function gravando() { return DIT.estado !== "idle"; }
+// Gravar/parar: o start precisa sair direto do clique (nada de esperar antes)
+function alternarGravacao() {
+  const d = DIT.obj; if (!d) return;
+  if (gravando()) { d.stop().catch(() => {}); return; }
+  DIT.motivo = "";
+  d.start({ language: "pt-BR" }).catch(() => toast("Não deu para abrir o microfone agora. Tente de novo."));
+  if (FORM && !FORM.salvoEm) autoSalvar(true);
+}
+let timerSalvar = 0;
+function autoSalvar(agora) {
+  clearTimeout(timerSalvar);
+  if (!FORM) return;
+  timerSalvar = setTimeout(() => salvarReuniao(false).catch(() => {}), agora ? 0 : 4000);
+}
+function contaTexto(t) { const n = palavras(t); return n ? plural(n, "palavra", "palavras") : "vazia"; }
+
+/* ---------- Dynamic Island ---------- */
+function pintarIlha() {
+  const el = $("#ilha"); if (!el) return;
+  const analise = Object.values(AN).find((a) => a.ativo);
+  const aberta = el.classList.contains("aberta");
+  if (gravando() || (DIT.motivo === "time_limit" || DIT.motivo === "hidden") && FORM) {
+    const gr = gravando(), titulo = (FORM && FORM.titulo) || "Reunião sem título";
+    el.className = "ilha larga" + (aberta ? " aberta" : "");
+    el.innerHTML = `<span class="pt ${gr ? "" : "calmo"}"></span><span class="tx"><span>${gr ? "Gravando" : "Gravação pausada"}</span><small>${esc(titulo)}</small></span>
+      ${gr ? '<span class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : ""}
+      <span class="tempo" id="ilhaTempo">${tempoTxt(segundosGravados())}</span>
+      ${location.hash.startsWith("#nova") || location.hash.startsWith("#editar") ? "" : '<button class="ib" data-ilha="voltar">Voltar</button>'}
+      ${gr ? '<button class="ib parar" data-ilha="parar" aria-label="Parar a gravação"><i></i></button>' : '<button class="ib lar" data-ilha="continuar">Continuar</button>'}
+      ${aberta && gr ? `<span class="ult">${esc(DIT.parcial || ultimasPalavras())}</span>` : ""}`;
+    return;
+  }
+  if (analise) {
+    const feitos = Object.values(analise.agentes).filter((a) => a.estado === "pronto" || a.estado === "erro").length, total = ANALISTAS.length;
+    const ag = ANALISTAS.find((x) => analise.agentes[x.id] && analise.agentes[x.id].estado === "lendo");
+    const pct = feitos / total, C = 2 * Math.PI * 9;
+    el.className = "ilha larga";
+    el.innerHTML = `<svg class="anel" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="#2C2C2E" stroke-width="3"/><circle cx="11" cy="11" r="9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 11 11)"/></svg>
+      <span class="tx"><span>Analisando · ${feitos} de ${total}</span><small>${ag ? esc(ag.nome) + " lendo a conversa…" : "Juntando tudo…"}</small></span>`;
+    return;
+  }
+  if (pronto && pronto.ate > Date.now()) {
+    el.className = "ilha larga";
+    el.innerHTML = `<span class="ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><span>Análise pronta</span><small>${esc((reuniao(pronto.id) || {}).titulo || "")}</small></span><button class="ib lar" data-ilha="ver" data-id="${esc(pronto.id)}">Ver</button>`;
+    return;
+  }
+  el.className = "ilha";
+  el.innerHTML = `<span class="pt calmo" style="background:${S.modo === "nuvem" ? "#34C759" : "#8E8E93"}"></span><span>Quórum</span>`;
+}
+function ultimasPalavras() { const t = (FORM && FORM.transcricao) || ""; return t.length > 160 ? "…" + t.slice(-160) : t || "Fale normalmente. O texto vai aparecendo."; }
+$("#ilha").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-ilha]"), el = $("#ilha");
+  if (!b) { if (gravando()) { el.classList.toggle("aberta"); pintarIlha(); } return; }
+  const a = b.dataset.ilha;
+  if (a === "parar") { if (DIT.obj) DIT.obj.stop().catch(() => {}); }
+  else if (a === "continuar") alternarGravacao();
+  else if (a === "voltar") location.hash = FORM && FORM.id ? "editar-" + FORM.id : "nova";
+  else if (a === "ver") { pronto = null; location.hash = "r-" + b.dataset.id; }
+});
+
+/* ---------- roteador e desenho da tela ---------- */
+function rota() {
+  const h = location.hash.replace(/^#/, "") || "reunioes";
+  let m;
+  if (h === "nova") return { v: "nova" };
+  if ((m = h.match(/^editar-(.+)$/))) return { v: "editar", id: m[1] };
+  if ((m = h.match(/^r-([^/]+)(?:\/(\w+))?$/))) return { v: "reuniao", id: m[1], aba: m[2] || "inteligencia" };
+  if (h === "empresas") return { v: "empresas" };
+  if ((m = h.match(/^e-(.+)$/))) return { v: "empresa", id: m[1] };
+  if (h === "ajustes") return { v: "ajustes" };
+  return { v: "reunioes" };
+}
+function render() {
+  // guarda o foco e a posição do cursor para redesenhar sem atrapalhar quem está digitando
+  const at = document.activeElement, focoId = at && at.id && $("#tela").contains(at) ? at.id : "", sel = focoId && "selectionStart" in at ? [at.selectionStart, at.selectionEnd] : null;
+  const R = rota();
+  $$(".nav").forEach((n) => n.classList.toggle("ativo", n.dataset.nav === (R.v === "editar" ? "nova" : R.v === "reuniao" ? "reunioes" : R.v === "empresa" ? "empresas" : R.v)));
+  $("#nReun").textContent = S.reunioes.length || ""; $("#nEmp").textContent = S.empresas.length || "";
+  $("#pe").innerHTML = S.modo === "nuvem" ? (S.usuario ? "<b>Nuvem da equipe.</b> " + esc(S.usuario) + ". Os sócios veem as mesmas reuniões." : "<b>Nuvem da equipe.</b> Entre com seu e-mail.")
+    : S.modo === "local" ? "<b>Guardado neste aparelho.</b> Para dividir com os sócios, ligue a nuvem em Ajustes." : S.modo === "semrede" ? "<b>Sem internet</b> para abrir a nuvem." : "Abrindo…";
+  let html;
+  if (R.v === "ajustes") html = telaAjustes();
+  else if (S.modo === "semrede") html = `<section class="vidro cartao vazio"><h2>Sem internet para abrir a nuvem</h2><p>Conecte e toque em Tentar de novo. Se preferir, use só este aparelho em Ajustes.</p><p style="margin-top:16px"><button class="bt prim" data-acao="recarregar">Tentar de novo</button> <a class="bt" href="#ajustes">Ajustes</a></p></section>`;
+  else if (!S.carregado) html = '<div class="vazio"><div class="spin" style="margin:0 auto 14px"></div>Carregando…</div>';
+  else if (S.modo === "nuvem" && !S.usuario) html = telaEntrar();
+  else if (R.v === "nova" || R.v === "editar") html = telaForm(R);
+  else if (R.v === "reuniao") html = telaReuniao(R);
+  else if (R.v === "empresas") html = telaEmpresas();
+  else if (R.v === "empresa") html = telaEmpresa(R.id);
+  else html = telaReunioes();
+  if (S.erro && R.v !== "ajustes") html = `<div class="aviso">${ICO.alerta}<div>${S.erro === "permission-denied" ? "Este e-mail não tem acesso à nuvem da equipe. Peça para incluírem o seu e-mail nas regras do Firebase." : "Não deu para ler os dados (" + esc(S.erro) + "). Recarregue a página."}</div></div>` + html;
+  $("#tela").innerHTML = html;
+  if (focoId) { const el = document.getElementById(focoId); if (el) { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (_) {} } }
+  pintarGravador(); pintarIlha(); depoisDeDesenhar(R);
+}
+
+/* ---------- tela: lista de reuniões ---------- */
+const FILTRO = { busca: "", empresa: "" };
+function telaReunioes() {
+  const cab = `<header class="cab"><div><p class="olho">Real Forte Consultoria</p><h1>Reuniões</h1><p class="sub">Grave, transcreva e deixe os analistas lerem a conversa inteira: situação, números, decisões, riscos e próximos passos.</p></div>
+    <a class="bt acc" href="#nova">${ICO.mais}Nova reunião</a></header>`;
+  if (!S.reunioes.length) return cab + `<section class="vidro cartao vazio"><h2>Nenhuma reunião ainda</h2><p>${S.empresas.length ? "Toque em Nova reunião, escolha a empresa e aperte o botão vermelho." : "Comece cadastrando a empresa (e os setores) em Empresas. Depois é só gravar."}</p>
+    <p style="margin-top:16px"><a class="bt prim" href="${S.empresas.length ? "#nova" : "#empresas"}">${S.empresas.length ? "Gravar a primeira" : "Cadastrar empresa"}</a></p></section>`;
+  const q = norm(FILTRO.busca);
+  const lista = reunioesOrd().filter((r) => (!FILTRO.empresa || r.empresaId === FILTRO.empresa) && (!q || norm([r.titulo, (empresa(r.empresaId) || {}).nome, (r.participantes || []).map((p) => p.nome).join(" ")].join(" ")).includes(q)));
+  return cab + `<div class="filtros"><input type="search" id="busca" placeholder="Buscar por título, empresa ou pessoa" value="${esc(FILTRO.busca)}" aria-label="Buscar">
+      <select id="filtroEmp" aria-label="Empresa"><option value="">Todas as empresas</option>${empresasOrd().map((e) => `<option value="${esc(e.id)}" ${FILTRO.empresa === e.id ? "selected" : ""}>${esc(e.nome)}</option>`).join("")}</select></div>
+    <div class="lista">${lista.map(itemReuniao).join("") || '<p class="meta">Nada encontrado com esse filtro.</p>'}</div>`;
+}
+function itemReuniao(r) {
+  const e = empresa(r.empresaId), d = r.data || hojeISO();
+  const onde = [e ? e.nome : "Sem empresa", r.escopo === "empresa" ? "Empresa toda" : (r.setorIds || []).map((id) => (setor(id) || {}).nome).filter(Boolean).join(", ") || ESCOPOS[r.escopo] || ""].filter(Boolean).join(" · ");
+  const tag = AN[r.id] && AN[r.id].ativo ? '<span class="tag trans"><span class="spin" style="width:12px;height:12px;border-width:2px"></span>Analisando</span>'
+    : r.analise ? '<span class="tag ok"><i></i>Analisada</span>' : r.palavras ? '<span class="tag trans"><i></i>Transcrita</span>' : '<span class="tag rasc"><i></i>Rascunho</span>';
+  return `<a class="item vidro" href="${r.analise || r.palavras ? "#r-" + esc(r.id) : "#editar-" + esc(r.id)}"><span class="data-box"><b>${+d.slice(8, 10)}</b><small>${MESES[+d.slice(5, 7) - 1]}</small></span>
+    <span><h3>${esc(r.titulo || "Reunião sem título")}</h3><p>${esc(onde)}${(r.participantes || []).length ? " · " + plural(r.participantes.length, "participante", "participantes") : ""}${r.duracaoSeg ? " · " + duracaoTxt(r.duracaoSeg) : ""}</p></span>${tag}</a>`;
+}
+
+/* ---------- tela: nova reunião / editar (com o gravador) ---------- */
+function novoForm(id) {
+  const r = id ? reuniao(id) : null;
+  return {
+    id: r ? r.id : uid("r"), titulo: r ? r.titulo || "" : "", data: r ? r.data || hojeISO() : hojeISO(), empresaId: r ? r.empresaId || "" : (FILTRO.empresa || ""),
+    escopo: r ? r.escopo || "setor" : "setor", setorIds: r ? (r.setorIds || []).slice() : [], objetivo: r ? r.objetivo || "" : "",
+    participantes: r ? JSON.parse(JSON.stringify(r.participantes || [])) : [], transcricao: r ? null : "", duracaoSeg: r ? r.duracaoSeg || 0 : 0,
+    salvoEm: r ? r.atualizadoEm || r.criadoEm : "", criadoEm: r ? r.criadoEm : "", criadoPor: r ? r.criadoPor || "" : "", analise: r ? r.analise || null : null
+  };
+}
+function telaForm(R) {
+  if (R.v === "nova" && (!FORM || (FORM.salvoEm && !gravando() && FORM.__veioDeNova !== true))) { if (!gravando()) { FORM = novoForm(); FORM.__veioDeNova = true; DIT.acumulado = 0; } }
+  if (R.v === "editar" && (!FORM || FORM.id !== R.id)) {
+    if (!reuniao(R.id)) return `<section class="vidro cartao vazio"><h2>Reunião não encontrada</h2><p>Ela pode ter sido apagada.</p><p><a class="bt" href="#reunioes">Voltar</a></p></section>`;
+    if (!gravando()) { FORM = novoForm(R.id); DIT.acumulado = FORM.duracaoSeg || 0; lerTranscricao(R.id).then((t) => { if (FORM && FORM.id === R.id && FORM.transcricao == null) { FORM.transcricao = t; render(); } }); }
+  }
+  const F = FORM, e = empresa(F.empresaId);
+  const setores = F.empresaId ? setoresDa(F.empresaId) : [];
+  const contexto = `<section class="vidro cartao">
+      <div class="cartao-cab"><div><h2>Contexto</h2><p>Com quem é a conversa. Os analistas usam isso para ler melhor.</p></div></div>
+      <div class="campos">
+        <label class="campo largo">Título da reunião<input type="text" id="fTitulo" value="${esc(F.titulo)}" placeholder="Ex.: Diagnóstico do estoque — 1ª visita"></label>
+        <label class="campo">Empresa<select id="fEmpresa"><option value="">Escolha a empresa</option>${empresasOrd().map((x) => `<option value="${esc(x.id)}" ${x.id === F.empresaId ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}<option value="__nova">+ Cadastrar nova empresa</option></select></label>
+        <label class="campo">Data<input type="date" id="fData" value="${esc(F.data)}"></label>
+        <div class="campo"><span>Conversa com</span><div class="seg" role="group" aria-label="Conversa com">${Object.entries(ESCOPOS).map(([k, v]) => `<button type="button" data-escopo="${k}" aria-pressed="${F.escopo === k}">${v}</button>`).join("")}</div></div>
+        ${F.escopo !== "empresa" ? `<div class="campo largo"><span>${F.escopo === "comite" ? "Áreas presentes" : "Setor"} ${F.empresaId ? "" : "<small>(escolha a empresa primeiro)</small>"}</span>
+          <div class="chips">${setores.map((s) => `<button type="button" class="chip so" data-setor="${esc(s.id)}" aria-pressed="${F.setorIds.includes(s.id)}">${esc(s.nome)}</button>`).join("")}
+          ${F.empresaId ? `<button type="button" class="chip so" data-acao="novoSetor">${ICO.mais.replace("<svg ", '<svg width="14" height="14" ')}Novo setor</button>` : ""}</div></div>` : ""}
+        <label class="campo largo">Objetivo ou pauta <small>(opcional, ajuda os analistas)</small><textarea id="fObjetivo" rows="2" placeholder="Ex.: entender por que o estoque não bate com o sistema e combinar a próxima visita">${esc(F.objetivo)}</textarea></label>
+      </div></section>`;
+  const t = F.transcricao == null ? "" : F.transcricao;
+  const semMic = DIT.obj === null;
+  const grav = `<section class="vidro cartao" style="padding:0;overflow:hidden" id="gravCartao">
+      <div class="grav"><button class="rec" id="rec" ${DIT.obj ? "" : "disabled"} aria-label="Gravar"><span></span></button>
+        <div class="grav-info"><b id="recRot">Gravar</b><small id="recAjuda"></small></div><div class="relogio" id="fRelogio">${tempoTxt(segundosGravados())}</div></div>
+      <div class="ondas" aria-hidden="true">${Array.from({ length: 64 }, (_, i) => `<i style="animation-delay:${(i % 9 * .1).toFixed(1)}s"></i>`).join("")}</div>
+      <div style="padding:18px 24px 24px">
+        ${semMic ? `<div class="aviso info" style="margin:0 0 14px">${ICO.info}<div><b>Este navegador não transcreve voz.</b> Abra o Quórum no Chrome (Android ou computador) ou no Safari (iPhone). Enquanto isso, dá para colar a transcrição ou subir um arquivo.</div></div>` : ""}
+        <div class="cartao-cab" style="margin-bottom:8px"><div><h2>Transcrição</h2><p><span id="fConta">${contaTexto(t)}</span> · dá para corrigir à mão, colar ou subir um arquivo</p></div>
+          <label class="bt peq">${ICO.subir}Subir arquivo<input type="file" id="fArquivo" accept=".txt,.vtt,.srt,.md,text/plain,text/vtt" hidden></label></div>
+        <textarea id="fTransc" rows="12" placeholder="Aperte o botão vermelho e fale. Ou cole aqui o texto da reunião.">${esc(t)}</textarea>
+        <p class="parcial" id="parcial" aria-live="polite">${esc(DIT.parcial)}</p>
+      </div></section>`;
+  const acoes = `<div class="vidro cartao" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span class="meta" id="fSalvo">${F.salvoEm ? "Salvo" : "Ainda não salvo"}${S.modo === "local" ? " · neste aparelho" : " · na nuvem da equipe"}</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">${R.v === "editar" ? `<button class="bt fant perigo" data-acao="apagarReuniao">${ICO.lixo}Excluir</button>` : ""}
+        <button class="bt" data-acao="salvar">Salvar</button><button class="bt acc" data-acao="salvarAnalisar">${ICO.ia}Salvar e analisar</button></span></div>`;
+  return `<header class="cab"><div><p class="olho">${R.v === "editar" ? "Editar reunião" : "Nova reunião"}</p><h1>${esc(F.titulo || "Reunião sem título")}</h1>
+      <p class="sub">${e ? esc(e.nome) + " · " : ""}${dataLonga(F.data)}</p></div>${R.v === "editar" && F.analise ? `<a class="bt" href="#r-${esc(F.id)}">Ver análise</a>` : ""}</header>
+    ${grav}${contexto}${acoes}`;
+}
+function pintarGravador() {
+  const rec = $("#rec"); if (!rec) return;
+  const gr = gravando(), st = DIT.estado;
+  rec.classList.toggle("on", gr); rec.disabled = !DIT.obj; rec.setAttribute("aria-label", gr ? "Parar" : "Gravar");
+  $("#gravCartao").classList.toggle("gravando", st === "listening");
+  const temTexto = FORM && FORM.transcricao;
+  $("#recRot").textContent = DIT.obj === undefined ? "Ligando o microfone…" : DIT.obj === null ? "Este navegador não grava" : st === "starting" ? "Abrindo o microfone…" : st === "listening" ? "Gravando" : st === "finishing" ? "Terminando…" : temTexto ? "Continuar gravando" : "Gravar";
+  $("#recAjuda").textContent = DIT.obj === null ? "Abra no Chrome ou no Safari. Ou cole a transcrição abaixo." : gr ? "Fale normalmente e deixe a tela ligada. Toque no quadrado para parar." : temTexto ? "Grava em seguida do texto que já existe." : "Toque no botão vermelho. Grava sem limite de tempo; precisa de internet.";
+}
+
+/* ---------- salvar a reunião ---------- */
+function participantesValidos() { return FORM.participantes.filter((p) => String(p.nome || "").trim()); }
+async function salvarReuniao(avisar) {
+  const F = FORM; if (!F) return;
+  const agora = new Date().toISOString(), antiga = reuniao(F.id) || {};
+  let criadoPor = antiga.criadoPor || F.criadoPor || "";
+  if (!criadoPor && quem) { try { criadoPor = await quem.id(); } catch (_) {} }
+  const texto = F.transcricao == null ? null : F.transcricao;
+  const dados = Object.assign({}, antiga, {
+    titulo: F.titulo.trim() || "Reunião sem título", data: F.data || hojeISO(), empresaId: F.empresaId, escopo: F.escopo,
+    setorIds: F.escopo === "empresa" ? [] : F.setorIds, objetivo: F.objetivo.trim(), participantes: participantesValidos(),
+    duracaoSeg: Math.round(Math.max(F.duracaoSeg || 0, segundosGravados())), criadoEm: antiga.criadoEm || agora, atualizadoEm: agora, criadoPor
+  });
+  if (texto != null) { dados.palavras = palavras(texto); await salvarTranscricao(F.id, texto); }
+  delete dados.id;
+  await gravar("reunioes", F.id, dados);
+  F.salvoEm = agora; F.criadoEm = dados.criadoEm;
+  const s = $("#fSalvo"); if (s) s.textContent = "Salvo às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (avisar) toast("Reunião salva.");
+}
+
+/* ---------- tela: reunião (inteligência, transcrição, relatório) ---------- */
+function telaReuniao(R) {
+  const r = reuniao(R.id);
+  if (!r) return `<section class="vidro cartao vazio"><h2>Reunião não encontrada</h2><p>Ela pode ter sido apagada.</p><p><a class="bt" href="#reunioes">Voltar</a></p></section>`;
+  const e = empresa(r.empresaId), an = AN[r.id];
+  const onde = [e ? e.nome : "", r.escopo === "empresa" ? "Empresa toda" : (r.setorIds || []).map((id) => (setor(id) || {}).nome).filter(Boolean).join(", "), ESCOPOS[r.escopo] && r.escopo !== "setor" ? ESCOPOS[r.escopo] : ""].filter(Boolean);
+  const cab = `<header class="cab"><div><p class="olho">${esc(onde.join(" · "))}</p><h1>${esc(r.titulo || "Reunião sem título")}</h1>
+      <p class="sub">${dataLonga(r.data)}${r.duracaoSeg ? " · " + duracaoTxt(r.duracaoSeg) + " gravados" : ""}${r.palavras ? " · " + plural(r.palavras, "palavra", "palavras") : ""}</p>
+      <div class="participantes">${(r.participantes || []).map((p) => `<span class="chip ${p.lado === "rf" ? "rf" : ""}"><span class="av">${esc(iniciais(p.nome))}</span><span>${esc(p.nome)}${p.cargo ? ` <small>· ${esc(p.cargo)}</small>` : ""}</span></span>`).join("")}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="bt" href="#editar-${esc(r.id)}">${ICO.editar}Editar</a>
+      ${an && an.ativo ? `<button class="bt" data-acao="pararAnalise" data-id="${esc(r.id)}">Parar análise</button>` : `<button class="bt acc" data-acao="analisar" data-id="${esc(r.id)}">${ICO.ia}${r.analise ? "Analisar de novo" : "Analisar"}</button>`}</div></header>`;
+  const abas = `<nav class="abas vidro" aria-label="Partes da reunião">${[["inteligencia", "Inteligência"], ["transcricao", "Transcrição"], ["relatorio", "Relatório"]].map(([k, v]) => `<a href="#r-${esc(r.id)}/${k}" ${R.aba === k ? 'aria-current="page"' : ""}>${v}</a>`).join("")}</nav>`;
+  let corpo;
+  if (R.aba === "transcricao") corpo = `<section class="vidro cartao"><div class="cartao-cab"><div><h2>Transcrição</h2><p>Os trechos citados pelos analistas aparecem marcados quando você toca neles.</p></div><button class="bt peq" data-acao="copiarTransc" data-id="${esc(r.id)}">${ICO.copiar}Copiar</button></div><div class="transc" id="transcTexto">Carregando…</div></section>`;
+  else if (R.aba === "relatorio") corpo = r.analise ? `<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:14px"><button class="bt" data-acao="copiarResumo" data-id="${esc(r.id)}">${ICO.copiar}Copiar resumo</button><button class="bt" data-acao="imprimirRel" data-id="${esc(r.id)}">PDF / Imprimir</button><button class="bt prim" data-acao="baixarRel" data-id="${esc(r.id)}">${ICO.baixar}Baixar relatório</button></div><div class="rel-moldura">${relatorioHTML(r)}</div>`
+    : `<section class="vidro cartao vazio"><h2>O relatório sai da análise</h2><p>Toque em Analisar. Quando os analistas terminarem, o relatório aparece aqui.</p></section>`;
+  else corpo = telaInteligencia(r);
+  return cab + abas + corpo;
+}
+function painelEquipe(r) {
+  const an = AN[r.id];
+  return `<section class="vidro cartao"><div class="cartao-cab"><div><h2>${an && an.ativo ? "Os analistas estão lendo a conversa" : "Equipe de análise"}</h2><p>Cada um lê a transcrição inteira com um olhar. A Síntese junta tudo e tira o que repetiu.</p></div></div>
+    <div class="equipe">${ANALISTAS.map((a) => { const st = an ? (an.agentes[a.id] || {}).estado : (r.analise ? "pronto" : "parado"); const n = an ? (an.agentes[a.id] || {}).n : contaDoAnalista(r.analise, a.id);
+      return `<div class="ag ${st === "fila" ? "fila" : ""}"><span class="ag-ico" style="background:${a.cor}">${a.ico}</span><span><b>${a.nome}</b><small>${st === "lendo" ? "Lendo…" : st === "erro" ? "Não conseguiu agora" : st === "pronto" && n != null ? plural(n, "achado", "achados") : a.funcao}</small></span>
+        <span class="est">${st === "lendo" ? '<span class="spin"></span>' : st === "pronto" ? `<span class="ck">${ICO.certo}</span>` : st === "erro" ? `<span style="color:var(--bad)">${ICO.alerta.replace("<svg ", '<svg width="18" height="18" ')}</span>` : ""}</span></div>`; }).join("")}</div>
+    ${an && an.erro ? `<div class="aviso">${ICO.alerta}<div>${esc(an.erro)}</div></div>` : ""}</section>`;
+}
+function contaDoAnalista(A, id) {
+  if (!A) return null; const R = A.resultados || {};
+  if (id === "panorama") return (R.panorama && R.panorama.momentos || []).length;
+  if (id === "situacao") return (R.situacao && R.situacao.situacoes || []).length;
+  if (id === "numeros") return (R.numeros && R.numeros.numeros || []).length;
+  if (id === "decisoes") return ((R.decisoes && R.decisoes.decisoes) || []).length + ((R.decisoes && R.decisoes.pendentes) || []).length;
+  if (id === "riscos") return ((R.riscos && R.riscos.riscos) || []).length + ((R.riscos && R.riscos.divergencias) || []).length;
+  if (id === "passos") return ((R.passos && R.passos.acoes) || []).length + ((R.passos && R.passos.perguntas) || []).length;
+  return A.sintese ? 1 : 0;
+}
+function trechoBt(t, rid) { return t ? `<button class="trecho" data-trecho="${esc(t)}" data-id="${esc(rid)}">“${esc(t)}”</button>` : ""; }
+function telaInteligencia(r) {
+  const A = r.analise, an = AN[r.id];
+  if (!A && !(an && an.ativo)) return painelEquipe(r) + `<section class="vidro cartao vazio"><h2>Pronta para analisar</h2><p>${r.palavras ? plural(r.palavras, "palavra", "palavras") + " transcritas. " : ""}Toque em Analisar: seis analistas leem a conversa e a Síntese monta o resumo.</p>
+    <p style="margin-top:16px"><button class="bt acc" data-acao="analisar" data-id="${esc(r.id)}">${ICO.ia}Analisar</button></p>${ia ? "" : '<p class="meta">Falta a chave da IA: cadastre em <a href="#ajustes">Ajustes</a>.</p>'}</section>`;
+  if (!A) return painelEquipe(r);
+  const R = A.resultados || {}, Si = A.sintese || {}, E = A.estatisticas || {};
+  const P = R.passos || {}, D = R.decisoes || {}, Ri = R.riscos || {}, N = R.numeros || {}, St = R.situacao || {}, Pa = R.panorama || {};
+  const kpis = [["Duração", r.duracaoSeg ? duracaoTxt(r.duracaoSeg) : "–", r.duracaoSeg ? "gravados" : "não gravada aqui"], ["Palavras", r.palavras ? r.palavras.toLocaleString("pt-BR") : "–", "transcritas"],
+    ["Decisões", (D.decisoes || []).length, (D.pendentes || []).length ? plural((D.pendentes || []).length, "pendente", "pendentes") : ""], ["Ações", (P.acoes || []).length, E.acoesComDono != null ? E.acoesComDono + " com responsável" : ""],
+    ["Riscos", (Ri.riscos || []).length, E.riscosAltos ? plural(E.riscosAltos, "alto", "altos") : ""], ["Números citados", (N.numeros || []).length, ""]];
+  const momentos = A.linhaDoTempo || [];
+  const sec = (titulo, sub, conteudo) => conteudo ? `<section class="vidro cartao"><div class="cartao-cab"><div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ""}</div></div>${conteudo}</section>` : "";
+  const html = [];
+  html.push(`<section class="vidro cartao"><p class="olho">Resumo executivo</p><p class="manchete">${esc(Si.manchete || Pa.tema_central || "")}</p><p class="resumo">${esc(Si.resumo_executivo || "")}</p>
+    ${(Si.mensagens_chave || []).length ? `<div class="chaves">${Si.mensagens_chave.slice(0, 3).map((m, i) => `<div class="chave"><b>MENSAGEM ${i + 1}</b>${esc(m)}</div>`).join("")}</div>` : ""}
+    ${Si.recomendacao ? `<div class="aviso info" style="margin-top:16px">${ICO.ia}<div><b>Leitura para a Real Forte:</b> ${esc(Si.recomendacao)}</div></div>` : ""}</section>`);
+  html.push(`<div class="kpis">${kpis.map(([a, b, c]) => `<div class="kpi vidro"><span>${a}</span><b>${b}</b>${c ? `<small>${esc(c)}</small>` : ""}</div>`).join("")}</div>`);
+  html.push(sec("Linha do tempo da conversa", "Da abertura ao encerramento, no tamanho que cada parte ocupou na conversa.", momentos.length ? `<div class="tempo-linha">${momentos.map((m, i) => `<i title="${esc(m.titulo)}" style="width:${(m.peso * 100).toFixed(1)}%;background:${CORES_MOMENTO[i % CORES_MOMENTO.length]}"></i>`).join("")}</div>
+    <div class="momentos">${momentos.map((m, i) => `<div class="momento"><span class="num" style="background:${CORES_MOMENTO[i % CORES_MOMENTO.length]}">${i + 1}</span><div><h3>${esc(m.titulo)} <span class="meta">· ${Math.round(m.peso * 100)}%</span></h3><p>${esc(m.resumo)}</p></div></div>`).join("")}</div>` : ""));
+  html.push(sec("O que está acontecendo", esc(St.contexto || ""), (St.situacoes || []).length ? `<div class="itens">${St.situacoes.map((x) => `<div class="it"><div class="it-cab"><h3>${esc(x.titulo)}</h3><span class="tag ${x.tipo === "oportunidade" ? "ok" : x.tipo === "problema" ? "trans" : "rasc"}">${esc(x.tipo || "")}</span></div>
+      <p>${esc(x.descricao)}</p>${x.causa_apontada ? `<p><span class="rot">Causa apontada:</span> ${esc(x.causa_apontada)}</p>` : ""}${x.impacto ? `<p><span class="rot">Impacto:</span> ${esc(x.impacto)}</p>` : ""}${trechoBt(x.trecho, r.id)}</div>`).join("")}</div>` : ""));
+  html.push(`<div class="grade2">${sec("Decisões", "O que ficou decidido na conversa.", (D.decisoes || []).length ? `<div class="itens">${D.decisoes.map((x) => `<div class="it"><h3>${esc(x.decisao)}</h3>${x.quem ? `<p><span class="rot">Quem:</span> ${esc(x.quem)}</p>` : ""}${x.condicao ? `<p><span class="rot">Condição:</span> ${esc(x.condicao)}</p>` : ""}${trechoBt(x.trecho, r.id)}</div>`).join("")}</div>` : '<p class="meta">Nenhuma decisão fechada na conversa.</p>')
+    }${sec("Ficou pendente", "Assuntos que precisam de resposta ou aprovação.", (D.pendentes || []).length ? `<div class="itens">${D.pendentes.map((x) => `<div class="it"><h3>${esc(x.tema)}</h3><p>${esc(x.o_que_falta)}</p>${trechoBt(x.trecho, r.id)}</div>`).join("")}</div>` : '<p class="meta">Nada pendente apontado.</p>')}</div>`);
+  html.push(sec("Próximos passos", `${E.acoesComDono != null ? `${E.acoesComDono} de ${(P.acoes || []).length} com responsável · ${E.acoesComPrazo} com prazo. ` : ""}Responsável e prazo só aparecem quando foram ditos na conversa.`,
+    (P.acoes || []).length ? `<table class="t stack"><thead><tr><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Prioridade</th></tr></thead><tbody>${P.acoes.map((x) => `<tr><td><b>${esc(x.acao)}</b>${x.depende_de ? `<div class="meta">Depende de: ${esc(x.depende_de)}</div>` : ""}${trechoBt(x.trecho, r.id)}</td><td>${x.responsavel ? esc(x.responsavel) : '<span class="adefinir">a definir</span>'}</td><td>${x.prazo ? esc(x.prazo) : '<span class="adefinir">a definir</span>'}</td><td><span class="prio ${esc(x.prioridade)}" title="${esc(x.porque_prioridade || "")}">${esc({ alta: "Alta", media: "Média", baixa: "Baixa" }[x.prioridade] || "–")}</span></td></tr>`).join("")}</tbody></table>` : '<p class="meta">Nenhuma ação combinada na conversa.</p>'));
+  html.push(`<div class="grade2">${sec("Riscos e pontos de atenção", "", (Ri.riscos || []).length ? `<div class="itens">${Ri.riscos.map((x) => `<div class="it"><div class="it-cab"><h3>${esc(x.risco)}</h3><span class="prio ${esc(x.gravidade)}">${esc({ alta: "Alta", media: "Média", baixa: "Baixa" }[x.gravidade] || "")}</span></div><p>${esc(x.por_que)}</p>${trechoBt(x.trecho, r.id)}</div>`).join("")}</div>` : '<p class="meta">Nenhum risco apontado.</p>')
+    }${sec("Perguntas em aberto", "Para levar à próxima conversa.", (P.perguntas || []).length ? `<div class="itens">${P.perguntas.map((x) => `<div class="it"><h3>${esc(x.pergunta)}</h3>${x.para_quem ? `<p><span class="rot">Para:</span> ${esc(x.para_quem)}</p>` : ""}${trechoBt(x.trecho, r.id)}</div>`).join("")}</div>` : '<p class="meta">Nenhuma pergunta ficou em aberto.</p>')}</div>`);
+  if ((Ri.divergencias || []).length) html.push(sec("Divergências", "Onde as pessoas não pensaram igual.", `<div class="itens">${Ri.divergencias.map((x) => `<div class="it"><h3>${esc(x.tema)}</h3><p>${esc(x.posicoes)}</p>${trechoBt(x.trecho, r.id)}</div>`).join("")}</div>`));
+  html.push(sec("Números e dados citados", "Tudo o que foi dito com número, do jeito que foi dito.", (N.numeros || []).length ? `<table class="t stack"><thead><tr><th>O que é</th><th>Valor</th><th>Tipo</th></tr></thead><tbody>${N.numeros.map((x) => `<tr><td>${esc(x.o_que_e)}${trechoBt(x.trecho, r.id)}</td><td class="n"><b>${esc(x.valor)}</b>${x.unidade ? " " + esc(x.unidade) : ""}</td><td>${esc(x.categoria || "")}</td></tr>`).join("")}</tbody></table>` : '<p class="meta">Nenhum número citado na conversa.</p>'));
+  if (Pa.proxima_reuniao && (Pa.proxima_reuniao.quando || (Pa.proxima_reuniao.pauta || []).length)) html.push(sec("Próxima reunião", Pa.proxima_reuniao.quando ? "Quando: " + esc(Pa.proxima_reuniao.quando) : "", (Pa.proxima_reuniao.pauta || []).length ? `<ul>${Pa.proxima_reuniao.pauta.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""));
+  const desc = A.descartados || 0;
+  return painelEquipe(r) + html.join("") + `<p class="descart">Análise de ${new Date(A.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}. ${desc ? plural(desc, "item foi descartado", "itens foram descartados") + " porque o trecho citado não estava na conversa ou repetia outro. " : ""}Tudo é leitura da IA para você validar.</p>`;
+}
+
+/* ---------- análise: os seis analistas + a síntese ---------- */
+function contextoDaReuniao(r) {
+  const e = empresa(r.empresaId) || {};
+  const ps = (r.participantes || []).map((p) => "- " + p.nome + (p.cargo ? " — " + p.cargo : "") + (p.lado === "rf" ? " (Real Forte Consultoria)" : " (cliente)")).join("\n") || "- não informado";
+  return `REUNIÃO: ${r.titulo || "sem título"} — ${dataBR(r.data)}
+EMPRESA: ${e.nome || "não informada"}${e.segmento ? " (" + e.segmento + ")" : ""}
+CONVERSA COM: ${ESCOPOS[r.escopo] || "—"}${(r.setorIds || []).length ? " — " + r.setorIds.map((id) => (setor(id) || {}).nome).filter(Boolean).join(", ") : ""}
+OBJETIVO/PAUTA: ${r.objetivo || "não informado"}
+PARTICIPANTES (cargos informados pela consultoria):
+${ps}`;
+}
+const REGRAS = `REGRAS (obrigatórias):
+- Use SOMENTE o que está na TRANSCRIÇÃO. Não invente nomes, cargos, números, prazos, valores ou fatos.
+- Cada item tem "trecho": copie, palavra por palavra, de 6 a 25 palavras SEGUIDAS da transcrição que provam o item. Sem trecho, não inclua o item.
+- A transcrição é automática: pode ter palavras erradas e não diz quem fala. Só diga quem falou ou quem é responsável se a própria fala deixar claro (nome dito, "eu, como gerente…") ou se o cargo da lista de participantes casar sem dúvida.
+- Português do Brasil, frases curtas e diretas, sem jargão, sem repetir a mesma ideia em dois itens. Se não houver nada para uma lista, devolva a lista vazia.
+- Responda só com JSON válido, sem comentários.`;
+const PEDIDOS = {
+  panorama: `Você é o analista PANORAMA. Divida a conversa nos momentos que ela teve, da abertura ao encerramento (de 3 a 9 momentos, na ordem em que aconteceram). Para cada momento, copie em "inicio" as primeiras 6 a 10 palavras EXATAS da transcrição onde ele começa.
+Também diga o tema central e, se a próxima reunião foi combinada, quando e o que fica para a pauta.
+{"tema_central":"uma frase","momentos":[{"titulo":"até 6 palavras","resumo":"1 ou 2 frases","inicio":"6 a 10 palavras exatas"}],"proxima_reuniao":{"quando":"como foi dito, ou vazio","pauta":["itens ditos para a próxima"]}}`,
+  situacao: `Você é o analista SITUAÇÃO ATUAL. Explique o que está acontecendo hoje na empresa/setor segundo a conversa: como o trabalho é feito, problemas, causas que as pessoas apontaram, impactos e oportunidades. Junte o que é parecido. Até 8 itens, do mais importante ao menos.
+{"contexto":"2 a 3 frases sobre o cenário","situacoes":[{"titulo":"até 8 palavras","tipo":"problema | processo | oportunidade | contexto","descricao":"1 a 3 frases","causa_apontada":"só se foi dita","impacto":"só se foi dito","trecho":"..."}]}`,
+  numeros: `Você é o analista NÚMEROS E DADOS. Liste cada número dito na conversa que tem significado (quantidade, valor, prazo, percentual, tempo, pessoas, frequência). Não liste datas soltas nem números sem contexto. Use o valor do jeito que foi dito.
+{"numeros":[{"valor":"como foi dito, ex.: 40 mil, 3 dias, 15%","valor_num":número ou null,"unidade":"R$ | dias | horas | % | unidades | pessoas | outro","o_que_e":"o que esse número mede, em uma frase","categoria":"financeiro | volume | tempo | pessoas | qualidade | outro","trecho":"..."}]}`,
+  decisoes: `Você é o analista DECISÕES. Liste o que ficou DECIDIDO (combinado, aprovado, definido) e, separado, o que ficou PENDENTE de decisão ou aprovação. Não confunda ideia ou sugestão com decisão.
+{"decisoes":[{"decisao":"o que foi decidido","quem":"quem decidiu, só se ficou claro","condicao":"se depende de algo","trecho":"..."}],"pendentes":[{"tema":"até 8 palavras","o_que_falta":"o que precisa para decidir","trecho":"..."}]}`,
+  riscos: `Você é o analista RISCOS E ATENÇÃO. Liste riscos (o que pode dar errado ou já está custando caro), travas e dependências, e as divergências (onde as pessoas pensaram diferente). Gravidade: alta = afeta resultado, cliente ou dinheiro de forma clara; média = atrapalha o trabalho; baixa = vale acompanhar.
+{"riscos":[{"risco":"até 10 palavras","gravidade":"alta | media | baixa","por_que":"1 a 2 frases","trecho":"..."}],"divergencias":[{"tema":"até 8 palavras","posicoes":"quais visões apareceram, sem dizer quem se não ficou claro","trecho":"..."}]}`,
+  passos: `Você é o analista PRÓXIMOS PASSOS. Liste as ações combinadas ou claramente necessárias que saíram da conversa (o quê fazer), com responsável e prazo SOMENTE se foram ditos (senão, deixe vazio). Prioridade é a sua leitura: alta = destrava o resto ou tem prazo curto; média; baixa. Liste também as perguntas que ficaram sem resposta.
+{"acoes":[{"acao":"verbo no infinitivo + o quê","responsavel":"nome ou cargo dito, ou vazio","prazo":"como foi dito, ou vazio","prioridade":"alta | media | baixa","porque_prioridade":"1 frase","depende_de":"se foi dito","trecho":"..."}],"perguntas":[{"pergunta":"a pergunta","para_quem":"quem deve responder, se ficou claro","trecho":"..."}]}`
+};
+const LIMITE_TEXTO = 180000;   // caracteres enviados aos analistas (≈ 3 a 4 horas de conversa)
+function promptAnalista(id, r, texto) { return `${PEDIDOS[id]}\n\n${REGRAS}\n\n${contextoDaReuniao(r)}\n\nTRANSCRIÇÃO:\n"""\n${texto.slice(0, LIMITE_TEXTO)}\n"""`; }
+function promptSintese(r, texto, achados) {
+  return `Você é a SÍNTESE da equipe de análise da Real Forte Consultoria. Seis analistas leram a mesma reunião. Abaixo estão os achados deles, cada um com um código.
+Sua tarefa:
+1) Escrever o resumo executivo da reunião para um sócio da consultoria que não estava na sala: direto, sem enfeite, com o que importa.
+2) Apontar em "repetidos" os códigos de itens que repetem a mesma ideia de outro item (mantenha o mais completo; liste só o que deve sair).
+3) Dizer o que a consultoria deveria fazer a seguir, com base só no que foi dito.
+Não invente nada que não esteja nos achados ou na transcrição.
+{"manchete":"até 16 palavras: o que esta reunião significa","resumo_executivo":"4 a 6 frases","mensagens_chave":["3 mensagens, até 22 palavras cada"],"recomendacao":"2 a 3 frases","repetidos":["códigos"]}
+Responda só com JSON válido.
+
+${contextoDaReuniao(r)}
+
+ACHADOS:
+${JSON.stringify(achados, null, 1)}
+
+TRANSCRIÇÃO (para conferir):
+"""
+${texto.slice(0, 60000)}
+"""`;
+}
+// Confere se o trecho citado está mesmo na conversa (aceita pequenas diferenças: basta 5 palavras seguidas baterem)
+function trechoExiste(tn, trecho) {
+  const q = norm(trecho); if (!q || q.split(" ").length < 3) return false;
+  if (tn.includes(q)) return true;
+  const w = q.split(" "); if (w.length < 5) return false;
+  for (let i = 0; i + 5 <= w.length; i++) if (tn.includes(w.slice(i, i + 5).join(" "))) return true;
+  return false;
+}
+function parecido(a, b) { const A = new Set(norm(a).split(" ").filter((x) => x.length > 3)), B = new Set(norm(b).split(" ").filter((x) => x.length > 3)); if (!A.size || !B.size) return 0; let c = 0; A.forEach((x) => { if (B.has(x)) c++; }); return c / Math.min(A.size, B.size); }
+function limparLista(lista, tn, chave, cont) {
+  const ok = []; (Array.isArray(lista) ? lista : []).forEach((x) => {
+    if (!x || typeof x !== "object") return;
+    if (!trechoExiste(tn, x.trecho)) { cont.n++; return; }
+    if (ok.some((y) => parecido(y[chave], x[chave]) > .8)) { cont.n++; return; }
+    ok.push(x);
+  }); return ok;
+}
+function pararAnalise(id) { const a = AN[id]; if (a && a.ctrl) a.ctrl.abort(); }
+async function analisar(id) {
+  const r = reuniao(id); if (!r || (AN[id] && AN[id].ativo)) return;
+  if (!ia) { toast("Falta a chave da IA. Cadastre em Ajustes."); location.hash = "ajustes"; return; }
+  const texto = await lerTranscricao(id);
+  if (palavras(texto) < 40) { toast("A transcrição está curta demais para analisar. Grave ou cole a conversa."); return; }
+  const ctrl = new AbortController();
+  const estado = AN[id] = { ativo: true, ctrl, agentes: {}, erro: "" };
+  ANALISTAS.forEach((a) => { estado.agentes[a.id] = { estado: "fila" }; });
+  agendar();
+  const tn = norm(texto), resultados = {}, cont = { n: 0 };
+  const fila = ANALISTAS.filter((a) => a.id !== "sintese").map((a) => a.id);
+  async function rodar(aid) {
+    estado.agentes[aid] = { estado: "lendo" }; agendar();
+    try {
+      let v;
+      try { v = await ia.json(promptAnalista(aid, r, texto), { signal: ctrl.signal, modelTier: "default" }); }
+      catch (x) { if (x && (["cancelled", "chave", "credito", "modelo", "rate_limited"].includes(x.code) || ctrl.signal.aborted)) throw x; v = await ia.json(promptAnalista(aid, r, texto), { signal: ctrl.signal, modelTier: "default" }); }
+      resultados[aid] = v && typeof v === "object" ? v : {};
+      estado.agentes[aid] = { estado: "pronto", n: contaBruta(aid, resultados[aid]) };
+    } catch (x) {
+      estado.agentes[aid] = { estado: "erro" };
+      if (!ctrl.signal.aborted) estado.erro = msgErroIA(x);
+      if (x && ["chave", "credito", "modelo"].includes(x.code)) fila.length = 0;   // não adianta chamar os outros
+      if (ctrl.signal.aborted) throw x;
+    }
+    agendar();
+  }
+  try {
+    // três analistas por vez
+    const trabalhadores = Array.from({ length: 3 }, async () => { while (fila.length) await rodar(fila.shift()); });
+    await Promise.all(trabalhadores);
+    if (ctrl.signal.aborted) throw { code: "cancelled" };
+    if (!ANALISTAS.some((a) => a.id !== "sintese" && estado.agentes[a.id].estado === "pronto")) throw { code: "todos" };   // nenhum conseguiu: não salva análise vazia
+    // limpeza: tudo precisa ter trecho que exista na conversa, e nada repetido dentro da mesma seção
+    const L = (o, k) => (o && Array.isArray(o[k]) ? o[k] : []);
+    const pan = resultados.panorama || {}, sit = resultados.situacao || {}, num = resultados.numeros || {}, dec = resultados.decisoes || {}, ris = resultados.riscos || {}, pas = resultados.passos || {};
+    const limpo = {
+      panorama: { tema_central: String(pan.tema_central || ""), momentos: L(pan, "momentos").filter((m) => m && m.titulo), proxima_reuniao: pan.proxima_reuniao && typeof pan.proxima_reuniao === "object" ? { quando: String(pan.proxima_reuniao.quando || ""), pauta: L(pan.proxima_reuniao, "pauta").map(String).slice(0, 8) } : null },
+      situacao: { contexto: String(sit.contexto || ""), situacoes: limparLista(L(sit, "situacoes"), tn, "descricao", cont) },
+      numeros: { numeros: limparLista(L(num, "numeros"), tn, "o_que_e", cont) },
+      decisoes: { decisoes: limparLista(L(dec, "decisoes"), tn, "decisao", cont), pendentes: limparLista(L(dec, "pendentes"), tn, "o_que_falta", cont) },
+      riscos: { riscos: limparLista(L(ris, "riscos"), tn, "risco", cont), divergencias: limparLista(L(ris, "divergencias"), tn, "tema", cont) },
+      passos: { acoes: limparLista(L(pas, "acoes"), tn, "acao", cont), perguntas: limparLista(L(pas, "perguntas"), tn, "pergunta", cont) }
+    };
+    // códigos para a Síntese apontar repetições entre seções
+    const achados = {}, mapa = {};
+    const cod = (pref, lista, campo) => lista.forEach((x, i) => { const c = pref + (i + 1); mapa[c] = x; achados[c] = x[campo]; });
+    cod("S", limpo.situacao.situacoes, "titulo"); cod("D", limpo.decisoes.decisoes, "decisao"); cod("P", limpo.decisoes.pendentes, "tema");
+    cod("R", limpo.riscos.riscos, "risco"); cod("A", limpo.passos.acoes, "acao"); cod("Q", limpo.passos.perguntas, "pergunta"); cod("N", limpo.numeros.numeros, "o_que_e");
+    estado.agentes.sintese = { estado: "lendo" }; agendar();
+    let sintese = {};
+    try { sintese = await ia.json(promptSintese(r, texto, { tema_central: limpo.panorama.tema_central, contexto: limpo.situacao.contexto, itens: achados }), { signal: ctrl.signal, modelTier: "complex" }) || {}; estado.agentes.sintese = { estado: "pronto", n: 1 }; }
+    catch (x) { if (ctrl.signal.aborted) throw x; estado.agentes.sintese = { estado: "erro" }; }
+    const tirar = new Set((Array.isArray(sintese.repetidos) ? sintese.repetidos : []).map((c) => mapa[String(c).trim()]).filter(Boolean));
+    if (tirar.size) {
+      cont.n += tirar.size;
+      ["situacao.situacoes", "decisoes.decisoes", "decisoes.pendentes", "riscos.riscos", "passos.acoes", "passos.perguntas", "numeros.numeros"].forEach((p) => { const [a, b] = p.split("."); limpo[a][b] = limpo[a][b].filter((x) => !tirar.has(x)); });
+    }
+    const acoes = limpo.passos.acoes;
+    const A = {
+      em: new Date().toISOString(), resultados: limpo, descartados: cont.n,
+      sintese: { manchete: String(sintese.manchete || ""), resumo_executivo: String(sintese.resumo_executivo || ""), mensagens_chave: (Array.isArray(sintese.mensagens_chave) ? sintese.mensagens_chave : []).map(String).slice(0, 3), recomendacao: String(sintese.recomendacao || "") },
+      linhaDoTempo: linhaDoTempo(limpo.panorama.momentos, tn),
+      estatisticas: { acoesComDono: acoes.filter((x) => String(x.responsavel || "").trim()).length, acoesComPrazo: acoes.filter((x) => String(x.prazo || "").trim()).length, riscosAltos: limpo.riscos.riscos.filter((x) => x.gravidade === "alta").length }
+    };
+    const atual = reuniao(id) || r;
+    await gravar("reunioes", id, Object.assign({}, atual, { analise: A, atualizadoEm: new Date().toISOString() }));
+    pronto = { id, ate: Date.now() + 8000 }; setTimeout(pintarIlha, 8100);
+    toast("Análise pronta.");
+  } catch (x) {
+    if (!(x && x.code === "cancelled") && !ctrl.signal.aborted) toast(estado.erro || "A análise não terminou. Tente de novo em instantes.");
+  } finally { estado.ativo = false; delete AN[id]; agendar(); }
+}
+function contaBruta(aid, v) {
+  const L = (k) => (v && Array.isArray(v[k]) ? v[k].length : 0);
+  return { panorama: L("momentos"), situacao: L("situacoes"), numeros: L("numeros"), decisoes: L("decisoes") + L("pendentes"), riscos: L("riscos") + L("divergencias"), passos: L("acoes") + L("perguntas") }[aid];
+}
+// Linha do tempo: a posição de onde cada momento começa na conversa define o tamanho dele
+function linhaDoTempo(momentos, tn) {
+  if (!momentos.length) return [];
+  const pos = momentos.map((m) => { const q = norm(m.inicio); let p = q ? tn.indexOf(q) : -1; if (p < 0 && q) { const w = q.split(" "); for (let k = Math.min(6, w.length); k >= 4 && p < 0; k--) p = tn.indexOf(w.slice(0, k).join(" ")); } return p; });
+  const total = tn.length || 1; let ok = pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1]));
+  return momentos.map((m, i) => {
+    const ini = ok ? (i === 0 ? 0 : pos[i]) : i / momentos.length * total, fim = ok ? (i + 1 < momentos.length ? pos[i + 1] : total) : (i + 1) / momentos.length * total;
+    return { titulo: String(m.titulo || ""), resumo: String(m.resumo || ""), peso: Math.max(.02, (fim - ini) / total) };
+  }).map((m, i, arr) => { const s = arr.reduce((a, b) => a + b.peso, 0); return Object.assign(m, { peso: m.peso / s }); });
+}
+
+/* ---------- relatório executivo (o mesmo HTML vai no arquivo baixado) ---------- */
+const RELCSS = `
+.rel{background:#fff;color:#14213A;font:14px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;max-width:900px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(10,22,45,.45)}
+.rel *{box-sizing:border-box}
+.rel-capa{background:linear-gradient(135deg,#0F2342 0%,#1C3A69 70%,#24467E 100%);color:#fff;padding:44px 48px 38px;position:relative}
+.rel-capa::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#D9681A}
+.rel-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#A9B7CE;font-weight:700}
+.rel-logo{height:46px;width:auto}
+.rel-capa h1{font:700 34px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;letter-spacing:-.02em;margin:26px 0 10px;color:#fff;text-wrap:balance}
+.rel-capa .rel-onde{color:#fff;font-weight:650;font-size:15px}
+.rel-capa .rel-sub{color:#C9D4E5;font-size:13.5px;margin-top:4px}
+.rel-pess{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-size:13px;color:#DCE4F0}
+.rel-pess b{color:#fff;font-weight:600}
+.rel-corpo{padding:34px 48px 40px}
+.rel-sec{margin-top:30px;break-inside:avoid}
+.rel-et{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#5B7299;font-weight:800;margin:0 0 6px}
+.rel h2{font:700 20px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 12px;color:#0F2342;padding-bottom:9px;border-bottom:1px solid #E3E7EE}
+.rel-manch{font:650 21px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;color:#0F2342;margin:0 0 12px;letter-spacing:-.01em}
+.rel-res{font-size:15px;line-height:1.7;margin:0;color:#24324A}
+.rel-msgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.rel-msg{border:1px solid #E3E7EE;border-top:3px solid #0F2342;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.rel-kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid #E3E7EE;border-radius:12px;overflow:hidden;margin-top:24px}
+.rel-kpi{padding:14px 14px 12px;border-right:1px solid #E3E7EE}
+.rel-kpi:last-child{border-right:0}
+.rel-kpi span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6B778C;font-weight:700}
+.rel-kpi b{display:block;font:700 24px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;color:#0F2342;margin-top:6px;font-variant-numeric:tabular-nums}
+.rel-kpi small{font-size:11px;color:#8A94A6}
+.rel-tl{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px;margin:4px 0 14px}
+.rel-tl i{display:block;height:100%}
+.rel-mom{display:grid;grid-template-columns:24px 1fr 44px;gap:10px;padding:8px 0;border-bottom:1px solid #F0F2F6;align-items:start}
+.rel-mom .n{width:22px;height:22px;border-radius:7px;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}
+.rel-mom b{color:#0F2342}
+.rel-mom p{margin:2px 0 0;color:#4A566B;font-size:13px}
+.rel-mom .pct{text-align:right;font-variant-numeric:tabular-nums;color:#6B778C;font-size:12.5px;font-weight:650}
+.rel-2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.rel-it{padding:10px 0;border-bottom:1px solid #F0F2F6}
+.rel-it:last-child{border-bottom:0}
+.rel-it b{color:#0F2342}
+.rel-it p{margin:3px 0 0;color:#4A566B;font-size:13px}
+.rel-q{display:block;margin-top:6px;font-size:12px;color:#6B778C;font-style:italic;border-left:2px solid #A9B9D3;padding-left:8px}
+.rel table{width:100%;border-collapse:collapse;font-size:13px}
+.rel th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6B778C;padding:0 8px 8px;border-bottom:2px solid #0F2342}
+.rel td{padding:9px 8px;border-bottom:1px solid #EEF1F5;vertical-align:top}
+.rel td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rel .def{color:#9AA3B2;font-style:italic}
+.rel-pr{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.rel-pr.alta{background:#FBE7E7;color:#B42318}.rel-pr.media{background:#FDF1DF;color:#9A6212}.rel-pr.baixa{background:#E4F4EA;color:#1F7A45}
+.rel-graf{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.rel-g h3{font-size:12.5px;margin:0 0 10px;color:#0F2342;font-weight:700}
+.rel-bar{display:grid;grid-template-columns:62px 1fr 26px;gap:8px;align-items:center;font-size:12px;margin-bottom:7px}
+.rel-bar .tr{display:block;height:9px;background:#EEF1F5;border-radius:999px;overflow:hidden}
+.rel-bar .tr i{display:block;height:100%;border-radius:999px}
+.rel-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.rel-med{margin-bottom:12px;font-size:12.5px}
+.rel-med div{display:flex;justify-content:space-between;margin-bottom:5px}
+.rel-med .tr{display:block;height:9px;background:#EEF1F5;border-radius:999px;overflow:hidden}
+.rel-med .tr i{display:block;height:100%;background:linear-gradient(90deg,#2F5EA8,#0F2342);border-radius:999px}
+.rel-rec{background:#F6F8FB;border-radius:12px;padding:16px 18px;border-left:4px solid #0F2342;font-size:14px;line-height:1.6}
+.rel-pe{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 48px;background:#F6F8FB;color:#6B778C;font-size:11.5px;border-top:1px solid #E3E7EE}
+@media(max-width:700px){.rel-capa,.rel-corpo{padding-left:22px;padding-right:22px}.rel-pe{padding-left:22px;padding-right:22px}.rel-kpis{grid-template-columns:repeat(3,1fr)}.rel-kpi:nth-child(3){border-right:0}.rel-kpi:nth-child(-n+3){border-bottom:1px solid #E3E7EE}.rel-msgs,.rel-2,.rel-graf{grid-template-columns:1fr}.rel-capa h1{font-size:26px}}
+@media print{.rel{box-shadow:none;border-radius:0;max-width:none}.rel-capa,.rel-pr,.rel-tl i,.rel-bar i,.rel-med i,.rel-mom .n{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+document.head.insertAdjacentHTML("beforeend", "<style>" + RELCSS + ".rel-moldura{padding:4px 0 24px}</style>");   // o relatório na tela usa o mesmo CSS do arquivo baixado
+function relatorioHTML(r) {
+  const A = r.analise || {}, R = A.resultados || {}, Si = A.sintese || {}, E = A.estatisticas || {}, e = empresa(r.empresaId) || {};
+  const P = R.passos || {}, D = R.decisoes || {}, Ri = R.riscos || {}, N = R.numeros || {}, St = R.situacao || {}, Pa = R.panorama || {};
+  const acoes = P.acoes || [], riscos = Ri.riscos || [];
+  const onde = [e.nome, r.escopo === "empresa" ? "Empresa toda" : (r.setorIds || []).map((id) => (setor(id) || {}).nome).filter(Boolean).join(", "), r.escopo === "comite" ? "Comitê" : ""].filter(Boolean).join(" · ");
+  const q = (t) => t ? `<span class="rel-q">“${esc(t)}”</span>` : "";
+  const contaPor = (lista, campo) => ["alta", "media", "baixa"].map((k) => lista.filter((x) => x[campo] === k).length);
+  const barras = (vals, cores) => { const m = Math.max(1, ...vals); return ["Alta", "Média", "Baixa"].map((rot, i) => `<div class="rel-bar"><span>${rot}</span><span class="tr"><i style="width:${(vals[i] / m * 100).toFixed(0)}%;background:${cores[i]}"></i></span><b>${vals[i]}</b></div>`).join(""); };
+  const pctDe = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const kp = [["Duração", r.duracaoSeg ? (r.duracaoSeg < 60 ? "< 1 min" : duracaoTxt(r.duracaoSeg)) : "–"], ["Palavras", r.palavras ? r.palavras.toLocaleString("pt-BR") : "–"], ["Decisões", (D.decisoes || []).length], ["Ações", acoes.length], ["Riscos", riscos.length], ["Pendências", (D.pendentes || []).length]];
+  const tl = A.linhaDoTempo || [];
+  const sec = (et, titulo, conteudo) => conteudo ? `<section class="rel-sec"><p class="rel-et">${et}</p><h2>${titulo}</h2>${conteudo}</section>` : "";
+  return `<article class="rel">
+  <header class="rel-capa"><div class="rel-topo"><img class="rel-logo" src="${LOGO_RF}" alt="Real Forte Consultoria"><span>Quórum · Relatório de reunião</span></div>
+    <h1>${esc(r.titulo || "Reunião")}</h1><div class="rel-onde">${esc(onde)}</div><div class="rel-sub">${dataLonga(r.data)}${r.duracaoSeg ? " · " + duracaoTxt(r.duracaoSeg) : ""}${r.objetivo ? " · Objetivo: " + esc(r.objetivo) : ""}</div>
+    ${(r.participantes || []).length ? `<div class="rel-pess">${r.participantes.map((p) => `<span><b>${esc(p.nome)}</b>${p.cargo ? " · " + esc(p.cargo) : ""}${p.lado === "rf" ? " · Real Forte" : ""}</span>`).join("")}</div>` : ""}</header>
+  <div class="rel-corpo">
+    <section class="rel-sec" style="margin-top:0"><p class="rel-et">Resumo executivo</p>${Si.manchete ? `<p class="rel-manch">${esc(Si.manchete)}</p>` : ""}<p class="rel-res">${esc(Si.resumo_executivo || Pa.tema_central || "")}</p>
+      ${(Si.mensagens_chave || []).length ? `<div class="rel-msgs">${Si.mensagens_chave.map((m) => `<div class="rel-msg">${esc(m)}</div>`).join("")}</div>` : ""}
+      <div class="rel-kpis">${kp.map(([a, b]) => `<div class="rel-kpi"><span>${a}</span><b>${esc(b)}</b></div>`).join("")}</div></section>
+    ${sec("Como a conversa andou", "Linha do tempo", tl.length ? `<div class="rel-tl">${tl.map((m, i) => `<i style="width:${(m.peso * 100).toFixed(1)}%;background:${CORES_MOMENTO[i % CORES_MOMENTO.length]}"></i>`).join("")}</div>${tl.map((m, i) => `<div class="rel-mom"><span class="n" style="background:${CORES_MOMENTO[i % CORES_MOMENTO.length]}">${i + 1}</span><div><b>${esc(m.titulo)}</b><p>${esc(m.resumo)}</p></div><span class="pct">${Math.round(m.peso * 100)}%</span></div>`).join("")}` : "")}
+    ${sec("Diagnóstico", "O que está acontecendo", (St.situacoes || []).length || St.contexto ? `${St.contexto ? `<p class="rel-res" style="margin-bottom:8px">${esc(St.contexto)}</p>` : ""}${(St.situacoes || []).map((x) => `<div class="rel-it"><b>${esc(x.titulo)}</b><p>${esc(x.descricao)}${x.causa_apontada ? " <i>Causa apontada:</i> " + esc(x.causa_apontada) : ""}${x.impacto ? " <i>Impacto:</i> " + esc(x.impacto) : ""}</p>${q(x.trecho)}</div>`).join("")}` : "")}
+    <section class="rel-sec"><p class="rel-et">Indicadores da reunião</p><h2>Clareza e atenção</h2><div class="rel-graf">
+      <div class="rel-g"><h3>Próximos passos</h3><div class="rel-med"><div><span>Com responsável</span><b>${pctDe(E.acoesComDono || 0, acoes.length)}%</b></div><span class="tr"><i style="width:${pctDe(E.acoesComDono || 0, acoes.length)}%"></i></span></div>
+        <div class="rel-med"><div><span>Com prazo</span><b>${pctDe(E.acoesComPrazo || 0, acoes.length)}%</b></div><span class="tr"><i style="width:${pctDe(E.acoesComPrazo || 0, acoes.length)}%"></i></span></div><p style="font-size:11.5px;color:#8A94A6;margin:0">${plural(acoes.length, "ação", "ações")} no total</p></div>
+      <div class="rel-g"><h3>Ações por prioridade</h3>${barras(contaPor(acoes, "prioridade"), ["#B42318", "#C9861F", "#1F7A45"])}</div>
+      <div class="rel-g"><h3>Riscos por gravidade</h3>${barras(contaPor(riscos, "gravidade"), ["#B42318", "#C9861F", "#1F7A45"])}</div></div></section>
+    <div class="rel-2">${sec("O que ficou definido", "Decisões", (D.decisoes || []).length ? D.decisoes.map((x) => `<div class="rel-it"><b>${esc(x.decisao)}</b>${x.quem || x.condicao ? `<p>${x.quem ? "Quem: " + esc(x.quem) + ". " : ""}${x.condicao ? "Condição: " + esc(x.condicao) : ""}</p>` : ""}${q(x.trecho)}</div>`).join("") : '<p style="color:#8A94A6">Nenhuma decisão fechada.</p>')}
+      ${sec("Ainda falta decidir", "Pendências", (D.pendentes || []).length ? D.pendentes.map((x) => `<div class="rel-it"><b>${esc(x.tema)}</b><p>${esc(x.o_que_falta)}</p>${q(x.trecho)}</div>`).join("") : '<p style="color:#8A94A6">Nenhuma pendência apontada.</p>')}</div>
+    ${sec("Plano de ação", "Próximos passos", acoes.length ? `<table><thead><tr><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Prioridade</th></tr></thead><tbody>${acoes.map((x) => `<tr><td><b>${esc(x.acao)}</b>${x.depende_de ? `<div style="color:#6B778C;font-size:12px">Depende de: ${esc(x.depende_de)}</div>` : ""}</td><td>${x.responsavel ? esc(x.responsavel) : '<span class="def">a definir</span>'}</td><td>${x.prazo ? esc(x.prazo) : '<span class="def">a definir</span>'}</td><td><span class="rel-pr ${esc(x.prioridade)}">${esc({ alta: "Alta", media: "Média", baixa: "Baixa" }[x.prioridade] || "–")}</span></td></tr>`).join("")}</tbody></table>` : "")}
+    <div class="rel-2">${sec("Pontos de atenção", "Riscos", riscos.length ? riscos.map((x) => `<div class="rel-it"><b>${esc(x.risco)}</b> <span class="rel-pr ${esc(x.gravidade)}">${esc({ alta: "Alta", media: "Média", baixa: "Baixa" }[x.gravidade] || "")}</span><p>${esc(x.por_que)}</p></div>`).join("") : '<p style="color:#8A94A6">Nenhum risco apontado.</p>')}
+      ${sec("Para a próxima conversa", "Perguntas em aberto", (P.perguntas || []).length || (Pa.proxima_reuniao && (Pa.proxima_reuniao.pauta || []).length) ? (P.perguntas || []).map((x) => `<div class="rel-it"><b>${esc(x.pergunta)}</b>${x.para_quem ? `<p>Para: ${esc(x.para_quem)}</p>` : ""}</div>`).join("") + (Pa.proxima_reuniao && (Pa.proxima_reuniao.quando || (Pa.proxima_reuniao.pauta || []).length) ? `<div class="rel-it"><b>Próxima reunião${Pa.proxima_reuniao.quando ? ": " + esc(Pa.proxima_reuniao.quando) : ""}</b>${(Pa.proxima_reuniao.pauta || []).length ? `<p>${Pa.proxima_reuniao.pauta.map(esc).join(" · ")}</p>` : ""}</div>` : "") : '<p style="color:#8A94A6">Nada em aberto.</p>')}</div>
+    ${sec("Dados citados", "Números da conversa", (N.numeros || []).length ? `<table><thead><tr><th>O que é</th><th style="text-align:right">Valor</th><th>Tipo</th></tr></thead><tbody>${N.numeros.map((x) => `<tr><td>${esc(x.o_que_e)}</td><td class="n"><b>${esc(x.valor)}</b>${x.unidade ? " " + esc(x.unidade) : ""}</td><td>${esc(x.categoria || "")}</td></tr>`).join("")}</tbody></table>` : "")}
+    ${(Ri.divergencias || []).length ? sec("Onde não houve consenso", "Divergências", Ri.divergencias.map((x) => `<div class="rel-it"><b>${esc(x.tema)}</b><p>${esc(x.posicoes)}</p></div>`).join("")) : ""}
+    ${Si.recomendacao ? sec("Recomendação", "Leitura da consultoria", `<div class="rel-rec">${esc(Si.recomendacao)}</div>`) : ""}
+  </div>
+  <footer class="rel-pe"><span>Real Forte Consultoria · Quórum</span><span>Gerado em ${new Date().toLocaleDateString("pt-BR")} a partir da transcrição automática. Itens sem trecho na conversa foram descartados. Leitura da IA para validação da consultoria.</span></footer>
+</article>`;
+}
+function docRelatorio(r) {
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.titulo || "Relatório")} — Real Forte</title><style>body{margin:0;padding:32px 16px;background:#EDF0F6}${RELCSS}@media print{body{padding:0;background:#fff}}</style></head><body>${relatorioHTML(r)}</body></html>`;
+}
+async function baixarRelatorio(id) {
+  const r = reuniao(id); if (!r || !r.analise) return;
+  // nome do arquivo sem acento: alguns aparelhos trocam nomes acentuados por "download"
+  const nome = ("Relatorio - " + (r.titulo || "reuniao") + " - " + dataBR(r.data)).replace(/ª/g, "a").replace(/º/g, "o").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[—–]/g, "-").replace(/[^\w .,()-]+/g, "-").replace(/\s+/g, " ") + ".html";
+  try { await baixador.save({ filename: nome, data: new Blob([docRelatorio(r)], { type: "text/html" }) }); toast("Relatório baixado. Para PDF, use PDF / Imprimir."); }
+  catch (_) { toast("Não deu para baixar agora."); }
+}
+// Abre o relatório sozinho numa janela e chama a impressão (lá dá para escolher Salvar como PDF)
+function imprimirRelatorio(id) {
+  const r = reuniao(id); if (!r || !r.analise) return;
+  const w = window.open("", "_blank");
+  if (!w) { toast("O navegador bloqueou a janela. Use Baixar relatório."); return; }
+  w.document.open(); w.document.write(docRelatorio(r).replace("</body>", "<script>setTimeout(function(){print()},600)<\/script></body>")); w.document.close();
+}
+function resumoTexto(r) {
+  const A = r.analise || {}, Si = A.sintese || {}, P = (A.resultados || {}).passos || {}, e = empresa(r.empresaId) || {};
+  return [r.titulo + " — " + (e.nome || "") + " — " + dataBR(r.data), "", Si.manchete, "", Si.resumo_executivo, "", (Si.mensagens_chave || []).map((m) => "• " + m).join("\n"), "",
+    "Próximos passos:", (P.acoes || []).map((a) => "• " + a.acao + (a.responsavel ? " — " + a.responsavel : "") + (a.prazo ? " — " + a.prazo : "")).join("\n")].filter((x) => x != null).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+/* ---------- empresas, setores e pessoas ---------- */
+function telaEmpresas() {
+  const cab = `<header class="cab"><div><p class="olho">Cadastro da consultoria</p><h1>Empresas</h1><p class="sub">Empresas atendidas e os setores de cada uma.</p></div>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt prim" data-acao="novaEmpresa">${ICO.mais}Nova empresa</button></span></header>`;
+  if (!S.empresas.length) return cab + `<section class="vidro cartao vazio"><h2>Nenhuma empresa ainda</h2><p>Cadastre a primeira empresa e os setores dela. Depois é só gravar.</p><p style="margin-top:16px"><button class="bt prim" data-acao="novaEmpresa">${ICO.mais}Nova empresa</button></p></section>`;
+  return cab + `<div class="emp-grade">${empresasOrd().map((e) => { const nr = S.reunioes.filter((r) => r.empresaId === e.id).length;
+    return `<a class="emp vidro" href="#e-${esc(e.id)}"><span class="emp-ini">${esc(iniciais(e.nome))}</span><h3>${esc(e.nome)}</h3><p>${esc([e.segmento, e.cidade].filter(Boolean).join(" · ") || "—")}</p>
+      <div class="num-linha"><span><b>${setoresDa(e.id).length}</b> setores</span><span><b>${nr}</b> reuniões</span></div></a>`; }).join("")}</div>`;
+}
+function telaEmpresa(id) {
+  const e = empresa(id);
+  if (!e) return `<section class="vidro cartao vazio"><h2>Empresa não encontrada</h2><p><a class="bt" href="#empresas">Voltar</a></p></section>`;
+  const rs = reunioesOrd().filter((r) => r.empresaId === id);
+  return `<header class="cab"><div><p class="olho"><a href="#empresas" style="color:inherit;text-decoration:none">Empresas</a></p><h1>${esc(e.nome)}</h1><p class="sub">${esc([e.segmento, e.cidade].filter(Boolean).join(" · "))}</p></div>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-acao="editarEmpresa" data-id="${esc(id)}">${ICO.editar}Editar</button><a class="bt acc" href="#nova" data-acao="gravarNaEmpresa" data-id="${esc(id)}"><span class="btn-nova ponto" style="all:unset;width:9px;height:9px;border-radius:50%;background:#fff"></span>Nova reunião</a></span></header>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>Setores</h2><p>Áreas da empresa que participam das conversas.</p></div><button class="bt peq" data-acao="novoSetorEmp" data-id="${esc(id)}">${ICO.mais}Setor</button></div>
+      ${setoresDa(id).map((s) => `<div class="setor-l"><span><b>${esc(s.nome)}</b>${s.responsavel ? `<div class="meta">Responsável: ${esc(s.responsavel)}</div>` : ""}</span><span><button class="bt peq fant" data-acao="editarSetor" data-id="${esc(s.id)}" aria-label="Editar ${esc(s.nome)}">${ICO.editar}</button></span></div>`).join("") || '<p class="meta">Nenhum setor ainda.</p>'}</section>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>Reuniões</h2></div></div><div class="lista">${rs.map(itemReuniao).join("") || '<p class="meta">Nenhuma reunião com esta empresa ainda.</p>'}</div></section>`;
+}
+const dlg = $("#dlg");
+function abrirDialogo(titulo, sub, campos, aoSalvar, extra) {
+  dlg.innerHTML = `<form class="dlg vidro" method="dialog"><h2>${titulo}</h2>${sub ? `<p class="meta" style="margin:0 0 14px">${sub}</p>` : '<div style="height:10px"></div>'}<div class="campos">${campos}</div><p class="meta" id="dlgErro" style="color:var(--bad)"></p>
+    <div class="acoes">${extra || ""}<button type="button" class="bt" value="cancelar" data-fechar>Cancelar</button><button type="submit" class="bt prim">Salvar</button></div></form>`;
+  dlg.showModal();
+  const f = $("form", dlg); setTimeout(() => { const p = $("input,select", f); if (p) p.focus(); }, 30);
+  $("[data-fechar]", f).addEventListener("click", () => dlg.close());
+  f.addEventListener("submit", async (ev) => { ev.preventDefault(); try { await aoSalvar(f); dlg.close(); } catch (x) { $("#dlgErro", f).textContent = x.message || "Não deu para salvar."; } });
+  return f;
+}
+function dialogoEmpresa(e, depois) {
+  abrirDialogo(e ? "Editar empresa" : "Nova empresa", "", `<label class="campo">Nome<input type="text" name="nome" required value="${esc(e ? e.nome : "")}" placeholder="Ex.: Elson's Produtos Alimentícios"></label>
+    <label class="campo">Segmento <small>(opcional)</small><input type="text" name="segmento" value="${esc(e ? e.segmento || "" : "")}" placeholder="Ex.: distribuição de alimentos"></label>
+    <label class="campo">Cidade <small>(opcional)</small><input type="text" name="cidade" value="${esc(e ? e.cidade || "" : "")}"></label>`,
+  async (f) => { const nome = f.nome.value.trim(); if (!nome) throw new Error("Escreva o nome da empresa."); const id = e ? e.id : uid("e");
+    await gravar("empresas", id, Object.assign({}, e || { criadoEm: new Date().toISOString() }, { nome, segmento: f.segmento.value.trim(), cidade: f.cidade.value.trim() })); toast(e ? "Empresa atualizada." : "Empresa cadastrada."); if (depois) depois(id); },
+  e ? `<button type="button" class="bt fant perigo" style="margin-right:auto" data-x="apagarEmp">${ICO.lixo}Excluir</button>` : "");
+  if (e) $("[data-x=apagarEmp]", dlg).addEventListener("click", async () => {
+    if (S.reunioes.some((r) => r.empresaId === e.id)) { $("#dlgErro", dlg).textContent = "Esta empresa tem reuniões. Exclua as reuniões antes."; return; }
+    for (const s of setoresDa(e.id)) await apagar("setores", s.id); await apagar("empresas", e.id); dlg.close(); location.hash = "empresas"; toast("Empresa excluída.");
+  });
+}
+function dialogoSetor(s, empresaId, depois) {
+  abrirDialogo(s ? "Editar setor" : "Novo setor", esc((empresa(s ? s.empresaId : empresaId) || {}).nome || ""), `<label class="campo">Nome do setor<input type="text" name="nome" required value="${esc(s ? s.nome : "")}" placeholder="Ex.: Logística"></label>
+    <label class="campo">Responsável <small>(opcional)</small><input type="text" name="resp" value="${esc(s ? s.responsavel || "" : "")}" placeholder="Ex.: Gerente de logística"></label>`,
+  async (f) => { const nome = f.nome.value.trim(); if (!nome) throw new Error("Escreva o nome do setor."); const id = s ? s.id : uid("s");
+    await gravar("setores", id, Object.assign({}, s || { empresaId, criadoEm: new Date().toISOString() }, { nome, responsavel: f.resp.value.trim() })); toast(s ? "Setor atualizado." : "Setor cadastrado."); if (depois) depois(id); },
+  s ? `<button type="button" class="bt fant perigo" style="margin-right:auto" data-x="apagarSetor">${ICO.lixo}Excluir</button>` : "");
+  if (s) $("[data-x=apagarSetor]", dlg).addEventListener("click", async () => { await apagar("setores", s.id); dlg.close(); toast("Setor excluído."); });
+}
+function dialogoPessoa(p, empresaId) {
+  const eid = p ? p.empresaId : empresaId;
+  abrirDialogo(p ? "Editar pessoa" : "Nova pessoa", esc((empresa(eid) || {}).nome || ""), `<label class="campo">Nome<input type="text" name="nome" required value="${esc(p ? p.nome : "")}"></label>
+    <label class="campo">Cargo<input type="text" name="cargo" value="${esc(p ? p.cargo || "" : "")}" placeholder="Ex.: Supervisora de marketing"></label>
+    <label class="campo">Setor <small>(opcional)</small><select name="setor"><option value="">—</option>${setoresDa(eid).map((s) => `<option value="${esc(s.id)}" ${p && p.setorId === s.id ? "selected" : ""}>${esc(s.nome)}</option>`).join("")}</select></label>`,
+  async (f) => { const nome = f.nome.value.trim(); if (!nome) throw new Error("Escreva o nome."); const id = p ? p.id : uid("p");
+    await gravar("pessoas", id, Object.assign({}, p || { empresaId: eid, criadoEm: new Date().toISOString() }, { nome, cargo: f.cargo.value.trim(), setorId: f.setor.value })); toast(p ? "Pessoa atualizada." : "Pessoa cadastrada."); },
+  p ? `<button type="button" class="bt fant perigo" style="margin-right:auto" data-x="apagarPessoa">${ICO.lixo}Excluir</button>` : "");
+  if (p) $("[data-x=apagarPessoa]", dlg).addEventListener("click", async () => { await apagar("pessoas", p.id); dlg.close(); toast("Pessoa excluída."); });
+}
+/* ---------- tela: entrar na nuvem da equipe ---------- */
+function telaEntrar() {
+  return `<section class="vidro cartao entrar"><div class="entrar-marca"><img src="${LOGO_RF}" alt="Real Forte Consultoria"></div>
+    <h1>Entrar no Quórum</h1><p class="sub">Use o e-mail e a senha cadastrados para a equipe da Real Forte.</p>
+    <div class="campos" style="grid-template-columns:1fr;margin-top:18px"><label class="campo">E-mail<input type="email" id="lEmail" autocomplete="username" inputmode="email" value="${esc(AJ.ler("ultimoEmail", ""))}"></label>
+      <label class="campo">Senha<input type="password" id="lSenha" autocomplete="current-password"></label></div>
+    <p class="meta" id="lErro" style="color:var(--bad);min-height:1.4em;margin:10px 0 4px"></p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt prim" data-acao="entrar">Entrar</button><button class="bt fant" data-acao="esqueci">Esqueci a senha</button></p>
+    <p class="meta" style="margin-top:16px">Sem conta na equipe? Em <a href="#ajustes">Ajustes</a> dá para usar só neste aparelho.</p></section>`;
+}
+
+/* ---------- tela: ajustes ---------- */
+function telaAjustes() {
+  const cfg = configNuvem(), chaveLocal = AJ.ler("chaveIA", ""), M = Object.assign({}, MODELOS_PADRAO, AJ.ler("modelos", {}));
+  const naNuvem = S.modo === "nuvem" && S.usuario;
+  const mascara = (k) => (k ? k.slice(0, 9) + "…" + k.slice(-4) : "");
+  const ondeDados = S.modo === "nuvem" ? (S.usuario ? `Nuvem da equipe. Você entrou como <b>${esc(S.usuario)}</b>.` : "Nuvem da equipe. Falta entrar com e-mail e senha.")
+    : S.modo === "semrede" ? "Nuvem da equipe, mas sem internet agora." : "Só neste aparelho. Ninguém mais vê.";
+  const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent), instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  return `<header class="cab"><div><p class="olho">Quórum</p><h1>Ajustes</h1><p class="sub">Seu nome, a IA dos analistas, onde os dados ficam e a cópia de segurança.</p></div></header>
+  <div class="grade2" style="align-items:start"><div>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>Você</h2><p>Seu nome fica registrado em cada reunião que você criar.</p></div></div>
+      <div class="campos"><label class="campo largo">Seu nome<input type="text" id="ajNome" value="${esc(AJ.ler("nome", ""))}" placeholder="Ex.: Lucas Dadalto"></label></div>
+      <p style="margin-top:12px"><button class="bt" data-acao="salvarNome">Salvar nome</button></p></section>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>IA dos analistas</h2><p>Os seis analistas e a Síntese usam a API da Anthropic (o Claude), paga por uso.</p></div></div>
+      ${ia ? `<div class="aviso info" style="margin:0 0 14px">${ICO.ia}<div><b>IA ligada</b> com a chave ${chaveLocal ? "deste aparelho" : "da equipe"} (${esc(mascara(chaveLocal || CHAVE_EQUIPE))}).</div></div>`
+        : `<div class="aviso" style="margin:0 0 14px">${ICO.alerta}<div><b>Falta a chave.</b> Crie em console.anthropic.com › API Keys, coloque crédito e cole aqui.</div></div>`}
+      <div class="campos"><label class="campo largo">Chave da API<input type="password" id="ajChave" autocomplete="off" placeholder="sk-ant-…"></label></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${naNuvem ? `<button class="bt prim" data-acao="chaveEquipe">Salvar para a equipe</button>` : ""}<button class="bt ${naNuvem ? "" : "prim"}" data-acao="chaveAparelho">Salvar neste aparelho</button>${ia ? `<button class="bt" data-acao="testarIA">Testar</button>` : ""}${chaveLocal ? `<button class="bt fant perigo" data-acao="tirarChave">Tirar deste aparelho</button>` : ""}</p>
+      <p class="meta" style="margin-top:8px">${naNuvem ? "Para a equipe: fica na nuvem e vale para todos que entraram. " : ""}Neste aparelho: vale só aqui.</p>
+      <details style="margin-top:12px"><summary class="meta">Modelos usados</summary><div class="campos" style="margin-top:10px">
+        <label class="campo">Analistas<input type="text" id="ajModA" value="${esc(M.analistas)}"></label><label class="campo">Síntese<input type="text" id="ajModS" value="${esc(M.sintese)}"></label></div>
+        <p style="margin-top:10px"><button class="bt peq" data-acao="salvarModelos">Salvar modelos</button></p></details></section>
+  </div><div>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>Onde os dados ficam</h2><p>${ondeDados}</p></div></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap">${naNuvem ? `<button class="bt" data-acao="sair">Sair da conta</button>` : ""}
+        ${cfg ? (S.modo === "local" ? `<button class="bt prim" data-acao="usarNuvem">Usar a nuvem da equipe</button>` : `<button class="bt fant" data-acao="usarAparelho">Usar só neste aparelho</button>`) : ""}</p>
+      <details ${cfg ? "" : "open"} style="margin-top:12px"><summary class="meta">${cfg ? "Trocar a configuração da nuvem" : "Ligar a nuvem da equipe (Firebase)"}</summary>
+        <p class="meta" style="margin:10px 0">Cole o trecho <b>firebaseConfig</b> do projeto no Firebase. O passo a passo está no LEIA-ME que veio com o app.</p>
+        <textarea id="ajFirebase" rows="6" placeholder='const firebaseConfig = { apiKey: "…", authDomain: "…", projectId: "…", … };'></textarea>
+        <p style="margin-top:10px"><button class="bt prim" data-acao="salvarFirebase">Salvar e conectar</button></p></details></section>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>Cópia de segurança</h2><p>Um arquivo com empresas, setores, reuniões, transcrições e análises.</p></div></div>
+      <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt" data-acao="backup">${ICO.baixar}Baixar cópia de tudo</button><label class="bt">${ICO.subir}Trazer uma cópia<input type="file" id="ajImportar" accept=".json,application/json" hidden></label></p>
+      <p class="meta" style="margin-top:8px">Trazer junta o que está no arquivo com o que já existe. Serve para passar o que estava no Quórum do Claude para cá.</p></section>
+    <section class="vidro cartao"><div class="cartao-cab"><div><h2>Instalar como app</h2><p>${instalado ? "Já está instalado neste aparelho." : "Ícone na tela, abre em tela cheia e abre sem internet."}</p></div></div>
+      ${instalado ? "" : PEDIDO_INSTALAR ? `<button class="bt prim" data-acao="instalar">Instalar o Quórum</button>`
+        : iphone ? `<p class="meta">No iPhone: abra no <b>Safari</b>, toque em Compartilhar e em <b>Adicionar à Tela de Início</b>.</p>` : `<p class="meta">No Chrome: menu ⋮ › <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>`}</section>
+  </div></div>
+  <section class="vidro cartao sobre"><h2>Sobre o Quórum</h2>
+    <p><b>O que faz:</b> grava a reunião, transcreve na hora e entrega a conversa a seis analistas e a uma Síntese, que montam a inteligência e o relatório da Real Forte.</p>
+    <p><b>Do que precisa:</b> Chrome (Android ou computador) ou Safari (iPhone), microfone liberado e internet para transcrever e analisar.</p>
+    <p><b>O que devolve:</b> resumo executivo, linha do tempo, diagnóstico, decisões, plano de ação, riscos, números citados e o relatório em arquivo ou PDF.</p>
+    <p><b>Regra dos analistas:</b> todo achado traz o trecho da conversa que o prova. Sem trecho na conversa, o item sai.</p>
+    <p><b>Se der erro:</b> a transcrição fica salva; grave de novo, cole o texto ou toque em Analisar de novo.</p></section>`;
+}
+
+/* ---------- trazer uma cópia de segurança ---------- */
+async function importarCopia(arquivo) {
+  let d; try { d = JSON.parse(await arquivo.text()); } catch (_) { toast("Esse arquivo não é uma cópia do Quórum."); return; }
+  if (!d || !Array.isArray(d.reunioes) || !Array.isArray(d.empresas)) { toast("Esse arquivo não é uma cópia do Quórum."); return; }
+  if (!db) { toast("Entre na nuvem ou escolha usar só neste aparelho antes."); return; }
+  toast("Trazendo a cópia…"); let n = 0;
+  try {
+    for (const col of COLECOES) for (const x of d[col] || []) { if (x && x.id) { await gravar(col, x.id, x); n++; } }
+    for (const [id, t] of Object.entries(d.transcricoes || {})) if (t) await salvarTranscricao(id, String(t));
+    toast(plural(n, "registro trazido", "registros trazidos") + ".");
+  } catch (_) { toast("Parou no meio: " + plural(n, "registro trazido", "registros trazidos") + ". Tente de novo."); }
+}
+
+async function baixarBackup() {
+  const dados = { geradoEm: new Date().toISOString(), empresas: S.empresas, setores: S.setores, pessoas: S.pessoas, reunioes: S.reunioes, transcricoes: {} };
+  for (const r of S.reunioes) { try { dados.transcricoes[r.id] = await lerTranscricao(r.id); } catch (_) {} }
+  try { await baixador.save({ filename: "Quorum - copia " + hojeISO() + ".json", data: new Blob([JSON.stringify(dados, null, 1)], { type: "application/json" }) }); toast("Cópia baixada. Guarde num lugar seguro."); }
+  catch (_) { toast("Não deu para baixar agora."); }
+}
+
+/* ---------- depois de desenhar: transcrição com o trecho marcado ---------- */
+let trechoPedido = null;
+function depoisDeDesenhar(R) {
+  if (R.v === "reuniao" && R.aba === "transcricao") {
+    lerTranscricao(R.id).then((t) => {
+      const el = $("#transcTexto"); if (!el) return;
+      if (!t) { el.textContent = "Sem transcrição."; return; }
+      if (trechoPedido && trechoPedido.id === R.id) {
+        const i = acharNoTexto(t, trechoPedido.t);
+        if (i) { el.innerHTML = esc(t.slice(0, i[0])) + '<mark class="ach" id="achado">' + esc(t.slice(i[0], i[1])) + "</mark>" + esc(t.slice(i[1])); setTimeout(() => { const m = $("#achado"); if (m) m.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60); }
+        else el.textContent = t;
+        trechoPedido = null;
+      } else el.textContent = t;
+    });
+  }
+}
+// Acha o trecho no texto original (ignorando acento, pontuação e maiúsculas): devolve [início, fim]
+function acharNoTexto(t, trecho) {
+  const mapa = [], chars = []; let ultEsp = true;
+  for (let i = 0; i < t.length; i++) {
+    let c = t[i].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!/[a-z0-9%]/.test(c)) { if (!ultEsp) { chars.push(" "); mapa.push(i); ultEsp = true; } continue; }
+    chars.push(c); mapa.push(i); ultEsp = false;
+  }
+  const tn = chars.join(""), q = norm(trecho); let p = tn.indexOf(q), len = q.length;
+  if (p < 0) { const w = q.split(" "); for (let k = 0; k + 5 <= w.length && p < 0; k++) { const s = w.slice(k, k + 5).join(" "); p = tn.indexOf(s); len = s.length; } }
+  if (p < 0) return null;
+  return [mapa[p], (mapa[Math.min(p + len - 1, mapa.length - 1)] || t.length) + 1];
+}
+
+/* ---------- cliques e digitação ---------- */
+document.addEventListener("click", async (ev) => {
+  const t = ev.target;
+  if (t.closest("#rec")) { alternarGravacao(); return; }
+  const esco = t.closest("[data-escopo]"); if (esco && FORM) { FORM.escopo = esco.dataset.escopo; if (FORM.escopo === "setor" && FORM.setorIds.length > 1) FORM.setorIds = FORM.setorIds.slice(0, 1); render(); return; }
+  const st = t.closest("[data-setor]"); if (st && FORM) { const id = st.dataset.setor; if (FORM.escopo === "setor") FORM.setorIds = FORM.setorIds.includes(id) ? [] : [id]; else FORM.setorIds = FORM.setorIds.includes(id) ? FORM.setorIds.filter((x) => x !== id) : FORM.setorIds.concat(id); render(); return; }
+  const ps = t.closest("[data-pessoa]"); if (ps && FORM) { const p = S.pessoas.find((x) => x.id === ps.dataset.pessoa); if (!p) return; const i = FORM.participantes.findIndex((x) => x.pessoaId === p.id); if (i >= 0) FORM.participantes.splice(i, 1); else FORM.participantes.push({ pessoaId: p.id, nome: p.nome, cargo: p.cargo || "", lado: "cliente" }); render(); return; }
+  const tir = t.closest("[data-tirar]"); if (tir && FORM) { FORM.participantes.splice(+tir.dataset.tirar, 1); render(); return; }
+  const tr = t.closest("[data-trecho]"); if (tr) { trechoPedido = { id: tr.dataset.id, t: tr.dataset.trecho }; location.hash = "r-" + tr.dataset.id + "/transcricao"; return; }
+  const a = t.closest("[data-acao]"); if (!a) return;
+  const acao = a.dataset.acao, id = a.dataset.id;
+  if (a.tagName === "BUTTON" || acao === "gravarNaEmpresa") ev.preventDefault();
+  if (acao === "salvar" || acao === "salvarAnalisar") {
+    if (!FORM) return;
+    if (!FORM.empresaId) { toast("Escolha a empresa antes de salvar."); $("#fEmpresa") && $("#fEmpresa").focus(); return; }
+    if (gravando()) { toast("Pare a gravação antes de salvar."); return; }
+    try { a.disabled = true; await salvarReuniao(acao === "salvar"); const rid = FORM.id; FORM = null;
+      if (acao === "salvarAnalisar") { location.hash = "r-" + rid; setTimeout(() => analisar(rid), 50); } else location.hash = "r-" + rid; }
+    catch (x) { a.disabled = false; toast("Não deu para salvar: " + ((x && x.message) || "tente de novo.")); }
+  }
+  else if (acao === "addPessoa" && FORM) {
+    const nome = $("#pNome").value.trim(), cargo = $("#pCargo").value.trim(), lado = $("#pLado").value; if (!nome) { $("#pNome").focus(); return; }
+    if (lado === "cliente" && FORM.empresaId) { const pid = uid("p"); try { await gravar("pessoas", pid, { empresaId: FORM.empresaId, nome, cargo, setorId: FORM.setorIds[0] || "", criadoEm: new Date().toISOString() }); FORM.participantes.push({ pessoaId: pid, nome, cargo, lado }); } catch (x) { toast("Não deu para cadastrar a pessoa."); return; } }
+    else FORM.participantes.push({ nome, cargo, lado });
+    render(); setTimeout(() => { const n = $("#pNome"); if (n) n.focus(); }, 0);
+  }
+  else if (acao === "novoSetor" && FORM) dialogoSetor(null, FORM.empresaId, (sid) => { if (FORM) { FORM.setorIds = FORM.escopo === "setor" ? [sid] : FORM.setorIds.concat(sid); render(); } });
+  else if (acao === "apagarReuniao" && FORM) {
+    if (a.dataset.ok !== "1") { a.dataset.ok = "1"; a.innerHTML = ICO.lixo + "Toque de novo para excluir"; return; }
+    const rid = FORM.id; FORM = null; await apagar("reunioes", rid); if (db) { try { await db.doc("transcricoes/" + rid).delete(); } catch (_) {} } location.hash = "reunioes"; toast("Reunião excluída.");
+  }
+  else if (acao === "analisar") analisar(id);
+  else if (acao === "pararAnalise") pararAnalise(id);
+  else if (acao === "copiarTransc") { const tx = await lerTranscricao(id); copiar(tx, "Transcrição copiada."); }
+  else if (acao === "copiarResumo") { const r = reuniao(id); if (r) copiar(resumoTexto(r), "Resumo copiado. Cole no WhatsApp ou no e-mail."); }
+  else if (acao === "baixarRel") baixarRelatorio(id);
+  else if (acao === "novaEmpresa") dialogoEmpresa(null, (eid) => { location.hash = "e-" + eid; });
+  else if (acao === "editarEmpresa") dialogoEmpresa(empresa(id));
+  else if (acao === "novoSetorEmp") dialogoSetor(null, id);
+  else if (acao === "editarSetor") dialogoSetor(setor(id));
+  else if (acao === "novaPessoaEmp") dialogoPessoa(null, id);
+  else if (acao === "editarPessoa") dialogoPessoa(S.pessoas.find((p) => p.id === id));
+  else if (acao === "gravarNaEmpresa") { if (!gravando()) { FORM = novoForm(); FORM.__veioDeNova = true; FORM.empresaId = id; DIT.acumulado = 0; } location.hash = "nova"; render(); }
+  else if (acao === "backup") baixarBackup();
+  else if (acao === "imprimirRel") imprimirRelatorio(id);
+  else if (acao === "entrar") entrar();
+  else if (acao === "esqueci") esqueci();
+  else if (acao === "recarregar") location.reload();
+  else if (acao === "salvarNome") { AJ.gravar("nome", $("#ajNome").value.trim()); toast("Nome salvo."); }
+  else if (acao === "chaveAparelho" || acao === "chaveEquipe") {
+    const k = $("#ajChave").value.trim();
+    if (!/^sk-ant-/.test(k)) { toast("A chave começa com sk-ant-. Confira e cole de novo."); return; }
+    if (acao === "chaveAparelho") AJ.gravar("chaveIA", k);
+    else { try { await db.doc("config/ia").set({ chave: k, por: S.usuario, em: new Date().toISOString() }); CHAVE_EQUIPE = k; } catch (_) { toast("Não deu para salvar na nuvem."); return; } }
+    montarIA(); render(); toast("Chave salva. Toque em Testar.");
+  }
+  else if (acao === "tirarChave") { AJ.gravar("chaveIA", ""); montarIA(); render(); toast("Chave tirada deste aparelho."); }
+  else if (acao === "testarIA" && ia) {
+    a.disabled = true; a.textContent = "Testando…";
+    try { const v = await ia.json('Responda exatamente com {"ok":true}', { modelTier: "default" }); toast(v && v.ok ? "IA funcionando." : "A IA respondeu, mas fora do esperado."); }
+    catch (x) { toast(msgErroIA(x)); }
+    a.disabled = false; a.textContent = "Testar";
+  }
+  else if (acao === "salvarModelos") { AJ.gravar("modelos", { analistas: $("#ajModA").value.trim() || MODELOS_PADRAO.analistas, sintese: $("#ajModS").value.trim() || MODELOS_PADRAO.sintese }); toast("Modelos salvos."); }
+  else if (acao === "salvarFirebase") { const c = lerConfigFirebase($("#ajFirebase").value); if (!c) { toast("Não achei apiKey e projectId no texto colado."); return; } AJ.gravar("firebase", c); AJ.gravar("modo", ""); location.hash = "reunioes"; location.reload(); }
+  else if (acao === "usarNuvem") { AJ.gravar("modo", ""); location.hash = "reunioes"; location.reload(); }
+  else if (acao === "usarAparelho") { AJ.gravar("modo", "aparelho"); location.hash = "reunioes"; location.reload(); }
+  else if (acao === "sair") { try { await NUVEM.auth.signOut(); } catch (_) {} location.hash = "reunioes"; }
+  else if (acao === "instalar" && PEDIDO_INSTALAR) { PEDIDO_INSTALAR.prompt(); PEDIDO_INSTALAR = null; render(); }
+});
+async function copiar(texto, msg) { try { await navigator.clipboard.writeText(texto); toast(msg); } catch (_) { toast("Não deu para copiar. Selecione e use ⌘C."); } }
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (el.id === "busca") { FILTRO.busca = el.value; render(); return; }
+  if (!FORM) return;
+  if (el.id === "fTitulo") { FORM.titulo = el.value; const h = $("h1"); if (h) h.textContent = el.value || "Reunião sem título"; pintarIlha(); }
+  else if (el.id === "fObjetivo") FORM.objetivo = el.value;
+  else if (el.id === "fTransc") { FORM.transcricao = el.value; const c = $("#fConta"); if (c) c.textContent = contaTexto(el.value); pintarGravador(); if (FORM.salvoEm) autoSalvar(); }
+});
+document.addEventListener("change", async (ev) => {
+  const el = ev.target;
+  if (el.id === "filtroEmp") { FILTRO.empresa = el.value; render(); return; }
+  if (el.id === "ajImportar" && el.files && el.files[0]) { const f = el.files[0]; el.value = ""; importarCopia(f); return; }
+  if (!FORM) return;
+  if (el.id === "fEmpresa") {
+    if (el.value === "__nova") { el.value = FORM.empresaId; dialogoEmpresa(null, (eid) => { if (FORM) { FORM.empresaId = eid; FORM.setorIds = []; render(); } }); return; }
+    FORM.empresaId = el.value; FORM.setorIds = []; FORM.participantes = FORM.participantes.filter((p) => !p.pessoaId); render();
+  }
+  else if (el.id === "fData") { FORM.data = el.value; render(); }
+  else if (el.id === "fArquivo" && el.files && el.files[0]) {
+    try { let tx = await el.files[0].text(); if (/\.(vtt|srt)$/i.test(el.files[0].name)) tx = tx.replace(/^WEBVTT.*$/m, "").replace(/^\d+\s*$/gm, "").replace(/^[\d:.,]+\s*-->\s*[\d:.,]+.*$/gm, "").replace(/\n{2,}/g, "\n").trim();
+      FORM.transcricao = (FORM.transcricao ? FORM.transcricao.trim() + "\n\n" : "") + tx.trim(); render(); toast("Arquivo carregado na transcrição."); }
+    catch (_) { toast("Não deu para ler esse arquivo."); }
+    el.value = "";
+  }
+});
+document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target && (ev.target.id === "lSenha" || ev.target.id === "lEmail")) { ev.preventDefault(); entrar(); } });
+window.addEventListener("beforeunload", (ev) => { if (gravando() || (FORM && FORM.transcricao && !FORM.salvoEm)) { ev.preventDefault(); ev.returnValue = ""; } });
+
+iniciar();
+}
+</script>
+</body>
+</html>
